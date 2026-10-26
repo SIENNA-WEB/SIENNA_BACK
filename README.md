@@ -1,9 +1,11 @@
 # SiennaWork — Backend (Laravel) | SIENNA_BACK
 
-**Universidad Tecnológica de Torreón · Formulación de Proyectos de Tecnología · Equipo 3 · Unidades 1 y 2**  
-**Corte documental:** 26 de octubre de 2026. **Backend:** [SIENNA_BACK](https://github.com/natsuwa27/SIENNA_BACK). **Frontend y documentación académica completa:** [SIENNA_FRONT](https://github.com/natsuwa27/SIENNA_FRONT).
+**Universidad Tecnológica de Torreón** · Formulación de Proyectos de Tecnología · Equipo 3 · Unidad 2  
+**Responsables:** Natalia Anile Díaz Alvarado y Juan Miguel Hinojos Gutiérrez (Mike)  
+**Actualizado:** 26 de octubre de 2026  
+**Repositorio backend:** [SIENNA_BACK](https://github.com/SIENNA-WEB/SIENNA_BACK) · **Frontend/documentación principal:** [SIENNA_FRONT](https://github.com/SIENNA-WEB/SIENNA_FRONT).
 
-> Este README describe en detalle el **backend** y documenta su relación con los nueve criterios específicos de la rúbrica de Unidad 2. El README de **SIENNA_FRONT es la versión académica principal** y conserva en su cuerpo la documentación íntegra de Unidad 1 más Unidad 2. Esta división evita dos copias independientes y contradictorias. Las funciones planeadas se identifican explícitamente como **pendientes**, y no como endpoints o tablas existentes.
+> Este repositorio contiene la **base inicial de Laravel**. No se presenta como API ya implementada ni como un backend conectado a MySQL: el alcance actual acreditado es inicialización, configuración del proyecto y documentación técnica. El maquetado Angular de los tres perfiles —incluidas las vistas responsive— está implementado en **SIENNA_FRONT**. El README académico completo de Unidad 1 + Unidad 2 reside allí, con enlaces a Figma, UML, DER, diccionario y los PR reales.
 
 ## Índice
 
@@ -22,7 +24,7 @@
 
 ## 1. Contexto, objetivos y alcance
 
-SiennaWork es una plataforma web diseñada para que una tienda de ropa publique prendas, variantes (talla/color), precios y disponibilidad; permita al cliente seleccionar, pagar en línea y recoger el pedido en una sola sucursal; y ofrezca a personal y administradores pantallas y funciones autorizadas para gestionar la operación. El problema, justificación, doce objetivos específicos, **33 RF**, **11 RNF**, 12 riesgos, metodología Scrum/Kanban, backlog histórico de 82 tareas y cronograma original hasta el **15/12/2026** están desarrollados en [README académico de SIENNA_FRONT](https://github.com/natsuwa27/SIENNA_FRONT#11-problemática).
+SiennaWork es una plataforma web diseñada para que una tienda de ropa publique prendas, variantes (talla/color), precios y disponibilidad; permita al cliente seleccionar, pagar en línea y recoger el pedido en una sola sucursal; y ofrezca a personal y administradores pantallas y funciones autorizadas para gestionar la operación. El problema, justificación, doce objetivos específicos, **33 RF**, **11 RNF**, 12 riesgos, metodología Scrum/Kanban, backlog histórico de 82 tareas y cronograma original hasta el **15/12/2026** están desarrollados en [README académico de SIENNA_FRONT](https://github.com/SIENNA-WEB/SIENNA_FRONT#11-problemática).
 
 ### 1.1 MVP y límites
 
@@ -32,7 +34,7 @@ SiennaWork es una plataforma web diseñada para que una tienda de ropa publique 
 - **Exclusiones:** envío a domicilio, operación multisucursal y motor avanzado de machine learning.
 - **Servicio de pagos:** proveedor no seleccionado; sin integración verificada.
 
-La Unidad 2 pide prototipos, maquetado, documentación integrada, justificación y flujo Git, repositorios con evidencias, arquitectura, casos de uso UML, DER y diccionario. El backend aporta principalmente modelo, arquitectura, seguridad, reglas y evidencia técnica; la maquetación se documenta en SIENNA_FRONT, donde **Mike implementó la responsividad en Angular**, según confirmación del equipo.
+La Unidad 2 pide prototipos, maquetado, documentación integrada, justificación y flujo Git, repositorios con evidencias, arquitectura, casos de uso UML, DER y diccionario. El backend aporta el **diseño técnico y la base inicial**; la maquetación real se documenta en [SIENNA_FRONT](https://github.com/SIENNA-WEB/SIENNA_FRONT), donde constan el responsive, las capturas y cuatro PR integrados.
 
 ### 1.2 Equipo responsable y aportaciones
 
@@ -194,7 +196,7 @@ Se propone comunicación HTTP(S) con JSON y permisos evaluados **en Laravel**, i
 | Compra | Carrito, LineaCarrito, IntentoCompra, Reservas | Selección, validación y apartados |
 | Venta / seguimiento | Pedido, LineaPedido, HistorialEstado, Pago | Confirmación, líneas, estados y pagos |
 
-La **referencia de todos los campos, tipos SQL, PK/FK, nulos, `UNIQUE` y `CHECK`** está transcrita de forma sustantiva en el [capítulo 8.2 del README académico principal](https://github.com/natsuwa27/SIENNA_FRONT#82-diccionario-completo-de-las-21-entidades) y en el Word anexado al repositorio frontend. Es la misma versión de datos compartida entre ambas capas; no se mantiene un diccionario divergente en backend.
+La **referencia de todos los campos, tipos SQL, PK/FK, nulos, `UNIQUE` y `CHECK`** está transcrita de forma sustantiva en el [capítulo 8.2 del README académico principal](https://github.com/SIENNA-WEB/SIENNA_FRONT#82-diccionario-completo-de-las-21-entidades) y en el Word anexado al repositorio frontend. Es la misma versión de datos compartida entre ambas capas; no se mantiene un diccionario divergente en backend.
 
 ### 5.3 Cambios aprobados
 
@@ -330,11 +332,15 @@ Sin secretos; actualización de diccionario/DER si aplica.
 Revisor diferente del autor; pendiente de aprobación documentada.
 ```
 
-### 7.5 Estado de colaboración
+### 7.5 Estado de colaboración y evidencia
 
-Repositorios creados y trabajo inicial reportado, **sin evidencia actual aportada** de branch protection, PR revisados, pruebas automatizadas, número de commits atribuibles o permisos aceptados de todos los colaboradores. Adjuntar dichos enlaces/capturas antes del cierre del criterio U2-R07; no inventar cifras.
+**Organización:** [SIENNA-WEB](https://github.com/SIENNA-WEB). El profesor figura como miembro según la captura proporcionada; el equipo confirmó su acceso a `SIENNA_FRONT` y `SIENNA_BACK`.
 
----
+**SIENNA_BACK:** en el [historial de commits](https://github.com/SIENNA-WEB/SIENNA_BACK/commits/main/) se documentan la **inicialización del proyecto Laravel** (12/10/2026) y actualizaciones posteriores del README (26/10/2026). Esta evidencia **no acredita endpoints, integración MySQL ni PR de backend que no consten**.
+
+**SIENNA_FRONT:** cuatro PR integrados con autoría de Natalia y Mike: [#1 — Base Angular](https://github.com/SIENNA-WEB/SIENNA_FRONT/pull/1), [#2 — Catálogo y detalle](https://github.com/SIENNA-WEB/SIENNA_FRONT/pull/2), [#3 — Carrito y checkout](https://github.com/SIENNA-WEB/SIENNA_FRONT/pull/3) y [#4 — Personal y Administración](https://github.com/SIENNA-WEB/SIENNA_FRONT/pull/4). Sus aprobaciones fueron confirmadas por el equipo; para revisar quién las otorgó, consultar **Reviews** de cada solicitud.
+
+Se mantiene el principio de revisión cruzada y el manejo de secretos. No se da por aplicada una protección técnica a `main` sin comprobar las reglas en GitHub.
 
 ## 8. Pruebas y verificación
 
@@ -357,45 +363,42 @@ Las pruebas funcionales no se dan por aprobadas con diagramas, mockups ni rutas 
 
 ## 9. Evidencias y cobertura de la rúbrica
 
-### 9.1 Nueve criterios específicos de Unidad 2
+### 9.1 Criterios específicos de Unidad 2 (nueve)
 
-| Criterio | Aporte de SIENNA_BACK | Documento/evidencia principal | Estado documental |
-|---|---|---|---|
-| Maquetado | Contrato de API y permisos para pantallas | SIENNA_FRONT: Figma y código Angular; responsividad implementada por Mike | Desarrollo responsive reportado; pruebas detalladas por adjuntar |
-| Prototipado UX | Reglas pickup, actores y respuesta de backend | SIENNA_FRONT: Figma Personal/Admin y Cliente | Parcial |
-| README U1+U2 | README técnico de backend y enlace al principal | README completo de SIENNA_FRONT | Redactado, publicación por comprobar |
-| Justificación Git/GitHub | §7.1 | Ambos README | Documentado |
-| Workflow ramas/PR | §7.2–7.4 | Ambos README | Documentado; adopción por demostrar |
-| Configuración/accesos | §3, §7.3 | Configuración real de GitHub, .gitignore, .env.example | Parcial, pendiente verificar |
-| Repositorio activo/equipo | §7.5, bitácora real y PR | GitHub URL y capturas reales | Por acreditar |
-| Diagramas arquitectura/UML/DER | §4, §5; fuentes en frontend | Arquitecture propuesta, 4 UML, DER actualizado | Avanzado; revisión pendiente |
-| Diccionario | §5.2–5.4 y enlace a 21 tablas completas en frontend | README maestro §8.2 y Word v2.1 | Documentado; migraciones pendientes |
+| Criterio | Aporte del backend | Evidencia principal |
+|---|---|---|
+| **Maquetado** | Diseño de contratos y futuras validaciones del servidor. | [Angular real y responsive](https://github.com/SIENNA-WEB/SIENNA_FRONT) y capturas en el README del frontend. |
+| **Prototipado UX** | Reglas de actores, acceso y operación pickup. | [Figma Cliente](https://www.figma.com/design/GFbVn8tpvmo1YfpB0DiyC9/Sin-t%C3%ADtulo--Copia-?node-id=0-1) y [Figma Personal/Admin](https://www.figma.com/design/EOQtYpT5vCKTazwsHzTH8G/SIENNA-Personal-y-Admin?node-id=0-1). |
+| **README U1 + U2** | Documentación técnica y enlace al informe principal. | [README académico integrado](https://github.com/SIENNA-WEB/SIENNA_FRONT). |
+| **Justificación Git/GitHub** | Dos bases de código, trazabilidad e historial. | §7.1 y guía integrada en frontend. |
+| **Workflow de ramas/PR** | Convenciones de ramas, revisión y seguridad. | §7.2–7.5 y PR reales de Angular. |
+| **Configuración y accesos** | Instalación y archivos seguros; control de secretos. | §3 y §7; acceso docente confirmado por el equipo. |
+| **Repositorio activo** | Inicialización de Laravel y README versionado. | [Commits de SIENNA_BACK](https://github.com/SIENNA-WEB/SIENNA_BACK/commits/main/); en frontend, PR #1–#4. |
+| **Arquitectura/UML/DER** | Arquitectura y modelo propuestos. | §4–§5 y recursos de `docs/diagramas/`; cuatro casos UML en frontend. |
+| **Diccionario** | Especificaciones de relaciones y restricciones. | [Diccionario de 21 entidades](https://github.com/SIENNA-WEB/SIENNA_FRONT#82-diccionario-completo-de-las-21-entidades). |
 
-### 9.2 Seis criterios generales
+### 9.2 Criterios generales (seis)
 
-Cumplimiento completo, calidad técnica verificable, originalidad aplicada a la tienda, presentación/orden, ortografía y entrega responsable. El contenido de este archivo aporta estructura y justificación, pero **ni calificación del profesor ni entrega a tiempo están verificadas**. La fecha programada de U2 fue **23/10/2026**; el estado de presentación debe acreditarse con comprobante real.
+Cumplimiento de las actividades, calidad, creatividad, presentación y orden, ortografía y responsabilidad se sustentan en el informe final y la matriz de U2. La **calificación y la fecha de entrega efectiva** corresponden al profesor y al comprobante de la plataforma académica; no se deducen de los commits.
 
 ### 9.3 Recursos y anexos
 
-- [README académico U1+U2 en SIENNA_FRONT](https://github.com/natsuwa27/SIENNA_FRONT).
-- [Diccionario completo de 21 entidades](https://github.com/natsuwa27/SIENNA_FRONT#82-diccionario-completo-de-las-21-entidades).
-- [Figma Personal y Administrador](https://www.figma.com/design/EOQtYpT5vCKTazwsHzTH8G/SIENNA-Personal-y-Admin?node-id=0-1).
-- [Diagrama DER local](docs/diagramas/DER_SiennaWork_actualizado.png) y [Mermaid](docs/diagramas/DER_SiennaWork_editable.mmd).
-- [Arquitectura Mermaid](docs/diagramas/ARQUITECTURA_SiennaWork.mmd).
-- Casos de uso UML por perfil y versión general: almacenados en `SIENNA_FRONT/docs/diagramas/`.
-- Evidencia pendiente: commits, PR, colaboradores, compilaciones, migraciones y comprobante de entrega.
+- [Informe académico final — README principal](https://github.com/SIENNA-WEB/SIENNA_FRONT) y [PDF formal en `docs/anexos`](https://github.com/SIENNA-WEB/SIENNA_FRONT/blob/main/docs/anexos/Informe_Final_Unidad2.pdf).
+- [Figma Cliente definitivo](https://www.figma.com/design/GFbVn8tpvmo1YfpB0DiyC9/Sin-t%C3%ADtulo--Copia-?node-id=0-1); [Figma Personal y Administrador](https://www.figma.com/design/EOQtYpT5vCKTazwsHzTH8G/SIENNA-Personal-y-Admin?node-id=0-1).
+- [Cuatro PR de frontend](https://github.com/SIENNA-WEB/SIENNA_FRONT/pulls?q=is%3Apr+is%3Aclosed), con revisiones aprobadas según el equipo.
+- [DER visual de referencia](docs/diagramas/DER_SiennaWork_actualizado.png), [esquema Mermaid](docs/diagramas/DER_SiennaWork_editable.mmd) y [arquitectura Mermaid](docs/diagramas/ARQUITECTURA_SiennaWork.mmd).
+- [Diccionario y diagramas UML en el frontend](https://github.com/SIENNA-WEB/SIENNA_FRONT/tree/main/docs).
 
 ---
 
-## 10. Pendientes, decisiones y conclusión
+## 10. Continuidad técnica y conclusión
 
-1. Confirmar versión real de PHP/Laravel y coherencia del `composer.json` con instalación.
-2. Diseñar y ejecutar migraciones MySQL según **DER v2.1**, incluido `FechaPedido` y `Activo`; registrar pruebas de integridad.
-3. Seleccionar el proveedor de pagos, documentar seguridad y diseñar conciliación de transacciones.
-4. Construir API con autorización en servidor, validación, stock/reservas e idempotencia; crear pruebas funcionales.
-5. Sincronizar contrato de API y consumo Angular; documentar con capturas la adaptación responsive ya desarrollada por Mike y probar el flujo extremo a extremo.
-6. Adjuntar PR revisados, ramas, autores y evidencias de ejecución/entrega.
+Las siguientes actividades pertenecen a **la evolución del MVP**, no al alcance de maquetado documentado como resultado de Unidad 2:
 
-**Conclusión de Unidad 2:** SiennaWork consolidó su estructura técnica mediante la separación de **SIENNA_FRONT (Angular)** y **SIENNA_BACK (Laravel)**, una arquitectura de tres capas, el modelado de las entidades para catálogo, usuarios, inventario y pedidos pickup, y un diccionario de datos que establece los campos y restricciones de cada tabla. Esta base ofrece un punto de partida organizado para construir los servicios del sistema, definir contratos API y mantener coherencia entre las reglas del negocio y la información persistida.
+1. Acordar versión efectiva de PHP/Laravel y registrar salida de `php artisan --version` y `php artisan route:list` en el entorno de desarrollo.
+2. Crear migraciones a partir del **DER actualizado**, incluyendo `Pedido.FechaPedido`, `Producto.Activo` e `Id_pedido` como folio; probar claves foráneas e integridad de existencias.
+3. Construir endpoints y autenticación/autorización por rol en Laravel; mantener el contrato API sincronizado con Angular.
+4. Integrar una pasarela de pago validada, proteger secretos y garantizar idempotencia, reserva de inventario y registro seguro del pedido.
+5. Completar pruebas funcionales y de integración entre frontend, backend y base de datos.
 
-**Natalia y Mike** coordinaron la continuidad del proyecto, los repositorios y la documentación de las dos unidades. Mike desarrolló también la **responsividad del frontend Angular**, avance que complementa la preparación de Laravel y las especificaciones del backend. El trabajo realizado en Unidad 2 permite avanzar hacia el MVP con responsabilidades diferenciadas, un flujo de colaboración documentado y artefactos técnicos disponibles para guiar las etapas de implementación y pruebas.
+**Conclusión.** La Unidad 2 deja establecidas las bases documentales y de versionamiento de la solución SiennaWork: **SIENNA_FRONT** incorpora pantallas navegables y responsive para los tres perfiles, mientras que **SIENNA_BACK** cuenta con su proyecto Laravel inicializado y una especificación técnica que orienta el desarrollo posterior. La arquitectura, los casos UML, el DER y el diccionario delimitan responsabilidades y datos. Las contribuciones de Natalia y Mike y los PR de frontend están referenciados de forma verificable, sin atribuir al backend funciones o integraciones que aún no se han implementado.
