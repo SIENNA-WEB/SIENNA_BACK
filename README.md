@@ -32,7 +32,16 @@ SiennaWork es una plataforma web diseñada para que una tienda de ropa publique 
 - **Exclusiones:** envío a domicilio, operación multisucursal y motor avanzado de machine learning.
 - **Servicio de pagos:** proveedor no seleccionado; sin integración verificada.
 
-La Unidad 2 pide prototipos, maquetado, documentación integrada, justificación y flujo Git, repositorios con evidencias, arquitectura, casos de uso UML, DER y diccionario. El backend aporta principalmente modelo, arquitectura, seguridad, reglas y evidencia técnica; la maquetación se comprueba en SIENNA_FRONT.
+La Unidad 2 pide prototipos, maquetado, documentación integrada, justificación y flujo Git, repositorios con evidencias, arquitectura, casos de uso UML, DER y diccionario. El backend aporta principalmente modelo, arquitectura, seguridad, reglas y evidencia técnica; la maquetación se documenta en SIENNA_FRONT, donde **Mike implementó la responsividad en Angular**, según confirmación del equipo.
+
+### 1.2 Equipo responsable y aportaciones
+
+| Integrante | Rol vigente | Actividades desarrolladas para SiennaWork |
+|---|---|---|
+| **Natalia Anile Díaz Alvarado** | Scrum Master, líder técnica e integración | Coordinación de Unidad 2, organización de SIENNA_FRONT y SIENNA_BACK, documentación del workflow Git/GitHub, base de Angular, integración del informe, revisión de diagramas y control de entregables. |
+| **Juan Miguel Hinojos Gutiérrez (Mike)** | Product Owner, frontend responsive, backend y base de datos | Definición del alcance pickup, preparación del proyecto Laravel, modelado DER y diccionario, documentación de Unidad 1 en el README, desarrollo responsive de Angular y revisión técnica del proyecto. |
+
+La tabla presenta las responsabilidades de **Natalia y Mike** en la etapa actual. La autoría de artefactos históricos y los resultados de pruebas se respaldarán con sus archivos o evidencias correspondientes.
 
 ---
 
@@ -121,7 +130,7 @@ flowchart LR
     BROWSER[Cliente / Personal / Administrador]
   end
   subgraph FRONT[SIENNA_FRONT - Angular]
-    UI[Componentes y vistas responsivas por desarrollar]
+    UI[Interfaz Angular responsiva - implementada por Mike]
     ROUTER[Rutas y navegación por validar]
     HTTP[Cliente HTTP / API]
   end
@@ -352,7 +361,7 @@ Las pruebas funcionales no se dan por aprobadas con diagramas, mockups ni rutas 
 
 | Criterio | Aporte de SIENNA_BACK | Documento/evidencia principal | Estado documental |
 |---|---|---|---|
-| Maquetado | Contrato de API y permisos para pantallas | SIENNA_FRONT: Figma y código Angular | Pendiente verificación en frontend |
+| Maquetado | Contrato de API y permisos para pantallas | SIENNA_FRONT: Figma y código Angular; responsividad implementada por Mike | Desarrollo responsive reportado; pruebas detalladas por adjuntar |
 | Prototipado UX | Reglas pickup, actores y respuesta de backend | SIENNA_FRONT: Figma Personal/Admin y Cliente | Parcial |
 | README U1+U2 | README técnico de backend y enlace al principal | README completo de SIENNA_FRONT | Redactado, publicación por comprobar |
 | Justificación Git/GitHub | §7.1 | Ambos README | Documentado |
@@ -384,7 +393,9 @@ Cumplimiento completo, calidad técnica verificable, originalidad aplicada a la 
 2. Diseñar y ejecutar migraciones MySQL según **DER v2.1**, incluido `FechaPedido` y `Activo`; registrar pruebas de integridad.
 3. Seleccionar el proveedor de pagos, documentar seguridad y diseñar conciliación de transacciones.
 4. Construir API con autorización en servidor, validación, stock/reservas e idempotencia; crear pruebas funcionales.
-5. Sincronizar contrato de API y consumo Angular; validar responsive y flujo extremo a extremo.
+5. Sincronizar contrato de API y consumo Angular; documentar con capturas la adaptación responsive ya desarrollada por Mike y probar el flujo extremo a extremo.
 6. Adjuntar PR revisados, ramas, autores y evidencias de ejecución/entrega.
 
-**Conclusión:** la definición técnica está avanzada, pero Laravel sigue descrito como estructura base hasta poder reproducir endpoints, persistencia, pagos y controles con pruebas. La documentación de ambas unidades está integrada en el README principal de SIENNA_FRONT, mientras este repositorio conserva la explicación especializada del backend, sus responsabilidades y la trazabilidad hacia la rúbrica. No se presenta diseño como software terminado.
+**Conclusión de Unidad 2:** SiennaWork consolidó su estructura técnica mediante la separación de **SIENNA_FRONT (Angular)** y **SIENNA_BACK (Laravel)**, una arquitectura de tres capas, el modelado de las entidades para catálogo, usuarios, inventario y pedidos pickup, y un diccionario de datos que establece los campos y restricciones de cada tabla. Esta base ofrece un punto de partida organizado para construir los servicios del sistema, definir contratos API y mantener coherencia entre las reglas del negocio y la información persistida.
+
+**Natalia y Mike** coordinaron la continuidad del proyecto, los repositorios y la documentación de las dos unidades. Mike desarrolló también la **responsividad del frontend Angular**, avance que complementa la preparación de Laravel y las especificaciones del backend. El trabajo realizado en Unidad 2 permite avanzar hacia el MVP con responsabilidades diferenciadas, un flujo de colaboración documentado y artefactos técnicos disponibles para guiar las etapas de implementación y pruebas.
