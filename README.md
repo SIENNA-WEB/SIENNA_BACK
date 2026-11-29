@@ -51,11 +51,12 @@ La tabla presenta las responsabilidades de **Natalia y Mike** en la etapa actual
 
 | Elemento | Tecnología declarada | Estado y alcance real |
 |---|---|---|
-| Framework API | Laravel 13 | Proyecto creado; servidor de desarrollo ejecutado según reporte del equipo. |
-| Lenguaje | PHP 8.4 en el README inicial | Versión efectiva local por comprobar con `php -v` (algunos equipos pueden usar una versión distinta). |
-| Dependencias | Composer | Instalación de dependencias documentada; `composer.json` define requisitos reales. |
-| Base de datos | MySQL | **No integrada/verificada**; no hay evidencia aportada de migraciones ejecutadas. |
-| Cliente HTTP | Angular 22 en repositorio separado | Integración frontend/backend **pendiente**. |
+| Framework API | Laravel 13 | Versión 13.44.1 verificada localmente. |
+| Lenguaje | PHP 8.4 en el README inicial | Versión 8.4.27 utilizada en el entorno de desarrollo. |
+| Dependencias | Composer | Dependencias instaladas. |
+| Base de datos | MySQL | Configuración realizada; migraciones pendientes de verificación. |
+| Autenticación | Laravel Sanctum 4.5.0 | Dependencia instalada; autenticación pendiente de implementación. |
+| Cliente HTTP | Angular 22 en repositorio separado | CORS configurado; integración funcional pendiente. |
 | Pagos | Pasarela externa por seleccionar | No existe integración real verificada. |
 
 La presencia del framework no acredita autenticación, endpoints, catálogos, pagos, inventario ni pruebas funcionales. Las funciones siguientes son especificaciones del **diseño**, hasta que existan en código y puedan probarse.
@@ -66,13 +67,9 @@ La presencia del framework no acredita autenticación, endpoints, catálogos, pa
 
 ### 3.1 Requisitos
 
-PHP compatible con el `composer.json` del repositorio (referencia inicial del proyecto: **PHP 8.4**), Composer y dependencias de PHP indicadas por Laravel. MySQL solo es necesario cuando se configure persistencia. Validar requisitos reales, no asumirlos por este documento:
+Para ejecutar el backend de SiennaWork en un entorno local se requiere PHP compatible con las dependencias definidas en composer.json, Composer, MySQL y Git.
 
-```bash
-php -v
-composer --version
-php artisan --version
-```
+Durante el desarrollo se utilizó PHP 8.4.27 y Laravel 13.44.1. Para establecer la conexión con MySQL es necesario contar con la extensión pdo_mysql habilitada en PHP.
 
 ### 3.2 Instalación limpia
 
@@ -86,13 +83,19 @@ cp .env.example .env
 # Generar clave de Laravel de forma local
 php artisan key:generate
 
+# Configurar las credenciales de MySQL en .env
+# y crear la base de datos antes de continuar
+
+# Ejecutar migraciones
+php artisan migrate
+
 # Ejecutar servidor de desarrollo
 php artisan serve
 ```
 
 Abrir `http://127.0.0.1:8000`. En Windows PowerShell, en lugar de `cp` también puede utilizarse `Copy-Item .env.example .env`. La ruta raíz de Laravel puede no exponer una página de API; la respuesta de `/` no sustituye comprobar `php artisan route:list` y los endpoints efectivamente desarrollados.
 
-### 3.3 Variables previstas de MySQL (no contienen credenciales reales)
+### 3.3 Configuración de MySQL (no contienen credenciales reales)
 
 Cuando se integre la base de datos, configurar en el archivo **local** `.env` los parámetros necesarios. Este bloque es una **plantilla ilustrativa**, no credenciales ni indicación de que la conexión ya funcione:
 
@@ -103,7 +106,7 @@ APP_URL=http://127.0.0.1:8000
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
-DB_DATABASE=siennawork_local
+DB_DATABASE=sienawork
 DB_USERNAME=usuario_local
 DB_PASSWORD=REEMPLAZAR_SOLO_EN_ENV_LOCAL
 ```
@@ -119,6 +122,32 @@ php artisan about
 ```
 
 Comprobar que no aparezcan secretos en terminales, capturas o PR. Estos comandos son orientativos; **no hay registros de sus salidas verificados aquí**.
+
+### 3.5 Health Check
+
+Se implementó un endpoint público que permite comprobar la disponibilidad del backend mediante una solicitud HTTP.
+
+* Método: GET.
+* Ruta: /api/health.
+* URL local: http://127.0.0.1:8000/api/health.
+* Código de respuesta esperado: 200 OK.
+* Cuerpo de respuesta: {"status":"ok"}.
+
+El endpoint se encuentra definido en routes/api.php y fue probado mediante Postman, obteniendo una respuesta satisfactoria.
+
+Esta comprobación permite verificar la disponibilidad del backend, pero no valida el funcionamiento de la base de datos ni de las operaciones del negocio.
+
+### 3.6 Configuración CORS
+
+Se configuró CORS (Cross-Origin Resource Sharing) mediante el archivo config/cors.php, con el objetivo de permitir la comunicación entre el frontend desarrollado en Angular y el backend desarrollado en Laravel durante el desarrollo local.
+
+* Origen permitido: http://localhost:4200.
+* Rutas permitidas: api/* y sanctum/csrf-cookie.
+* Credenciales permitidas: sí.
+
+La configuración fue verificada mediante Postman, enviando una solicitud con el encabezado Origin correspondiente al entorno de desarrollo de Angular y obteniendo los encabezados Access-Control-Allow-Origin y Access-Control-Allow-Credentials esperados.
+
+La prueba de integración directamente desde Angular permanece pendiente.
 
 ---
 
@@ -346,16 +375,18 @@ Se mantiene el principio de revisión cruzada y el manejo de secretos. No se da 
 
 | Comprobación | Procedimiento de verificación | Estado |
 |---|---|---|
-| Proyecto Laravel | `php artisan --version`, `php artisan serve` | Arranque local reportado; verificar versión/fecha/evidencia |
-| Dependencias | `composer install`, `composer validate` | Por verificar en versión actual |
-| Rutas existentes | `php artisan route:list` | Por comprobar; no se aportaron endpoints funcionales |
-| BD / migraciones | Configurar MySQL de prueba; revisar y ejecutar migraciones bajo control | No verificadas |
+| Proyecto Laravel | `php artisan --version`, `php artisan serve` | Verificado: Laravel 13.44.1 |
+| Dependencias | `composer install`, `composer validate` | Instaladas y validadas correctamente |
+| Rutas existentes | `php artisan route:list` | Verificadas |
+| Health Check | GET /api/health mediante Postman | Verificado: HTTP 200 OK |
+| Configuración CORS | Solicitud mediante Postman con encabezado Origin: http://localhost:4200 | Encabezados CORS verificados |
+| BD / migraciones | Configurar MySQL de prueba; revisar y ejecutar migraciones bajo control | Migraciones iniciales y de Sanctum ejecutadas correctamente |
 | Autenticación y RBAC | Probar cliente, personal y admin; exigir denegación a no autorizado | Pendiente |
 | Inventario y reservas | Probar existencias/reservado, concurrencia y rollback | Pendiente |
 | Checkout y pago | Usar entorno de prueba de proveedor elegido; verificar rechazo/aprobación e idempotencia | Pendiente, proveedor sin seleccionar |
 | Estados pickup | Registrar transiciones legales/ilegales y bitácora | Pendiente |
 | Integración frontend | Navegar y validar datos reales por API | Pendiente |
-| Seguridad y secretos | Revisar .gitignore, archivos preparados y permisos | Pendiente de evidencia |
+| Seguridad y secretos | Revisar .gitignore, archivos preparados y permisos | Exclusión de .env verificada; .env.example sin credenciales privadas |
 
 Las pruebas funcionales no se dan por aprobadas con diagramas, mockups ni rutas propuestas. Cualquier prueba ejecutada debe registrarse con fecha, entorno, comandos, resultado y responsable.
 
