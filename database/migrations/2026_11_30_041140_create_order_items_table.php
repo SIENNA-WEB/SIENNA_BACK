@@ -15,8 +15,8 @@ return new class extends Migration
             $table->integer('quantity');
             $table->decimal('unit_price', 10, 2);
             $table->decimal('subtotal', 10, 2);
-
             $table->primary(['variant_id', 'order_id']);
+            $table->timestamps();
         });
 
         DB::statement('ALTER TABLE order_items ADD CONSTRAINT chk_order_items_quantity CHECK (quantity > 0)');

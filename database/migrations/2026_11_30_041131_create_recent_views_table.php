@@ -14,6 +14,7 @@ return new class extends Migration
             $table->foreignId('product_id')->constrained()->cascadeOnDelete();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->dateTime('viewed_at');
+            $table->timestamps();
         });
 
 

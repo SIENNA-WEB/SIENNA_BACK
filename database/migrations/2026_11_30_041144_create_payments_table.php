@@ -17,6 +17,7 @@ return new class extends Migration
             $table->dateTime('transaction_date');
             $table->string('status', 50);
             $table->foreignId('purchase_attempt_id')->nullable()->constrained()->restrictOnDelete();
+            $table->timestamps();
         });
 
         DB::statement('ALTER TABLE payments ADD CONSTRAINT chk_payments_amount CHECK (amount >= 0)');

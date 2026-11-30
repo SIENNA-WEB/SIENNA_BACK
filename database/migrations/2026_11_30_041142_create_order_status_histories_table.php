@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('status', 50);
             $table->string('change_origin', 50);
             $table->dateTime('recorded_at');
+            $table->timestamps();
         });
 
 

@@ -16,6 +16,7 @@ return new class extends Migration
             $table->decimal('amount', 10, 2);
             $table->dateTime('expires_at');
             $table->string('idempotency_key', 100)->unique();
+            $table->timestamps();
         });
 
         DB::statement('ALTER TABLE purchase_attempts ADD CONSTRAINT chk_attempts_amount CHECK (amount >= 0)');

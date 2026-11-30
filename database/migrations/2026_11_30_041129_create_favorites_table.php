@@ -14,8 +14,8 @@ return new class extends Migration
             $table->foreignId('product_id')->constrained()->cascadeOnDelete();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->dateTime('saved_at');
-
             $table->unique(['product_id', 'user_id']);
+            $table->timestamps();
         });
 
 

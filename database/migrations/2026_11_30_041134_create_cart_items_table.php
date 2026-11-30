@@ -13,8 +13,8 @@ return new class extends Migration
             $table->foreignId('variant_id')->constrained()->restrictOnDelete();
             $table->foreignId('cart_id')->constrained()->cascadeOnDelete();
             $table->integer('quantity');
-
             $table->primary(['variant_id', 'cart_id']);
+            $table->timestamps();
         });
 
         DB::statement('ALTER TABLE cart_items ADD CONSTRAINT chk_cart_items_quantity CHECK (quantity > 0)');

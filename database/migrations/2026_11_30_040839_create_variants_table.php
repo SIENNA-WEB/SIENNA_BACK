@@ -17,6 +17,7 @@ return new class extends Migration
             $table->decimal('price', 10, 2);
             $table->foreignId('product_id')->constrained()->restrictOnDelete();
             $table->string('sku', 50)->unique();
+            $table->timestamps();
         });
 
         DB::statement('ALTER TABLE variants ADD CONSTRAINT chk_variants_price CHECK (price >= 0)');
