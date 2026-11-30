@@ -17,8 +17,8 @@ return new class extends Migration
             $table->decimal('unit_price', 10, 2);
             $table->string('status', 50);
             $table->dateTime('expires_at');
-
             $table->unique(['variant_id', 'purchase_attempt_id']);
+            $table->timestamps();
         });
 
         DB::statement('ALTER TABLE reservations ADD CONSTRAINT chk_reservations_quantity CHECK (quantity > 0)');

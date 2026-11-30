@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('reason', 255);
             $table->dateTime('movement_date');
             $table->foreignId('user_id')->constrained()->restrictOnDelete();
+            $table->timestamps();
         });
 
         DB::statement('ALTER TABLE inventory_movements ADD CONSTRAINT chk_movements_quantity CHECK (quantity > 0)');

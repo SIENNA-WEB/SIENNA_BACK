@@ -15,6 +15,7 @@ return new class extends Migration
             $table->string('preferred_color', 30)->nullable();
             $table->string('preferred_category', 50)->nullable();
             $table->foreignId('user_id')->unique()->constrained()->cascadeOnDelete();
+            $table->timestamps();
         });
 
 

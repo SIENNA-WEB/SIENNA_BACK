@@ -15,6 +15,7 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->string('brand', 50);
             $table->boolean('active')->default(true);
+            $table->timestamps();
         });
     }
 

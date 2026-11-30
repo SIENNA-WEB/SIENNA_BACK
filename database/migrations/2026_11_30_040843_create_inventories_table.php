@@ -14,6 +14,7 @@ return new class extends Migration
             $table->primary('variant_id');
             $table->integer('stock');
             $table->integer('reserved');
+            $table->timestamps();
         });
 
         DB::statement('ALTER TABLE inventories ADD CONSTRAINT chk_inventories_stock CHECK (stock >= 0)');

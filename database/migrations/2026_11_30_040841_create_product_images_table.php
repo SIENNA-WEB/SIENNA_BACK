@@ -13,6 +13,7 @@ return new class extends Migration
             $table->foreignId('product_id')->constrained()->cascadeOnDelete();
             $table->foreignId('variant_id')->nullable()->constrained()->cascadeOnDelete();
             $table->string('path', 255);
+            $table->timestamps();
         });
     }
 
