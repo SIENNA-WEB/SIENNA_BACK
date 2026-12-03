@@ -4,17 +4,13 @@ use App\Http\Controllers\Api\V1\AuthController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', function () {
-    return response()->json([
-        'status' => 'ok',
-    ], 200);
+    return response()->json(['status' => 'ok']);
 });
 
 Route::prefix('v1')->group(function () {
 
     Route::get('/health', function () {
-        return response()->json([
-            'status' => 'ok',
-        ], 200);
+        return response()->json(['status' => 'ok']);
     });
 
     Route::prefix('auth')->group(function () {
@@ -27,15 +23,35 @@ Route::prefix('v1')->group(function () {
 
         Route::middleware('auth:sanctum')->group(function () {
 
-            Route::get('/me', [AuthController::class, 'me']);
+            Route::get('/me', [AuthController::class, 'me'])
+                ->middleware('active');
 
             Route::post('/logout', [AuthController::class, 'logout']);
 
         });
-
     });
 
-    Route::get('/user', [AuthController::class, 'me'])
-        ->middleware('auth:sanctum');
+    Route::middleware(['auth:sanctum', 'active'])->group(function () {
 
+        Route::get('/user', [AuthController::class, 'me']);
+        
+        // Favoritos, carrito y pedidos propios.
+        Route::middleware('role:customer')->group(function () {
+            //
+        });
+
+        // Operaciones del personal de tienda.
+        Route::prefix('staff')
+            ->middleware('role:employee')
+            ->group(function () {
+                // Operaciones del personal de tienda.
+            });
+            
+        // Administración del catálogo e inventario.
+        Route::prefix('admin')
+            ->middleware('role:admin')
+            ->group(function () {
+                // Administración del catálogo e inventario.
+            });
+    });
 });
