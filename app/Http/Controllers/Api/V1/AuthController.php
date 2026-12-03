@@ -1,0 +1,95 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\LoginRequest;
+use App\Http\Requests\RegisterRequest;
+use App\Models\Role;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+
+class AuthController extends Controller
+{
+    public function register(RegisterRequest $request)
+    {
+        $role = Role::where('name', 'customer')->firstOrFail();
+
+        $user = new User($request->validated());
+
+        $user->password = Hash::make($request->password);
+        $user->role()->associate($role);
+        $user->active = true;
+
+        $user->save();
+
+        return response()->json([
+            'message' => 'Usuario registrado correctamente.',
+            'user' => $this->userData($user),
+        ], 201);
+    }
+
+    public function login(LoginRequest $request)
+    {
+        $user = User::where('email', $request->email)->first();
+
+        if (
+            ! $user ||
+            ! Hash::check($request->password, $user->password) ||
+            ! $user->active
+        ) {
+            return response()->json([
+                'message' => 'Credenciales incorrectas.',
+            ], 401);
+        }
+
+        $token = $user->createToken(
+            'sienna-auth',
+            ['*'],
+            now()->addDay()
+        )->plainTextToken;
+
+        return response()->json([
+            'message' => 'Inicio de sesión exitoso.',
+            'token' => $token,
+            'token_type' => 'Bearer',
+            'user' => $this->userData($user),
+        ], 200);
+    }
+
+    public function me(Request $request)
+    {
+        return response()->json(
+            $this->userData($request->user()),
+            200
+        );
+    }
+
+    public function logout(Request $request)
+    {
+        $request->user()->currentAccessToken()->delete();
+
+        return response()->noContent();
+    }
+
+    private function userData(User $user): array
+    {
+        $user->loadMissing('role');
+
+        return [
+            'id' => $user->id,
+            'name' => $user->name,
+            'last_name' => $user->last_name,
+            'second_last_name' => $user->second_last_name,
+            'email' => $user->email,
+            'phone' => $user->phone,
+            'role' => $user->role->name,
+            'permissions' => json_decode(
+                $user->role->permissions ?? '[]',
+                true
+            ) ?? [],
+            'active' => $user->active,
+        ];
+    }
+}
