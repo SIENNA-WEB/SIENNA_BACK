@@ -13,12 +13,18 @@ class Product extends Model
         'description',
         'brand',
         'active',
+        'styles',
+        'occasions',
+        'seasons',
     ];
 
     protected function casts(): array
     {
         return [
             'active' => 'boolean',
+            'styles' => 'array',
+            'occasions' => 'array',
+            'seasons' => 'array',
         ];
     }
 
