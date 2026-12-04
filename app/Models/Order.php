@@ -3,13 +3,21 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class Order extends Model
 {
+    public const PENDING_PAYMENT = 'pendiente_pago';
+    public const PAID = 'pagado';
+    public const CANCELED = 'cancelado';
+    public const READY_FOR_PICKUP = 'para_retiro';
+    public const DELIVERED = 'entregado';
 
     protected $fillable = [
         'user_id',
+        'order_ref',
         'total',
+        'currency',
         'status',
         'purchase_attempt_id',
         'ordered_at',
@@ -23,6 +31,12 @@ class Order extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::creating(function (Order $order) {
+            $order->order_ref ??= (string) Str::uuid();
+        });
+    }
 
     public function user()
     {
@@ -36,7 +50,13 @@ class Order extends Model
 
     public function variants()
     {
-        return $this->belongsToMany(Variant::class, "order_items")->using(OrderItem::class)->withPivot("quantity", "unit_price", "subtotal")->withTimestamps();
+        return $this->belongsToMany(
+            Variant::class,
+            'order_items'
+        )
+            ->using(OrderItem::class)
+            ->withPivot('quantity', 'unit_price', 'subtotal')
+            ->withTimestamps();
     }
 
     public function statusHistories()
@@ -48,5 +68,4 @@ class Order extends Model
     {
         return $this->hasMany(Payment::class);
     }
-
 }
