@@ -6,6 +6,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\FavoriteController;
+use App\Http\Controllers\CartController;
 
 Route::get('/health', function () {
     return response()->json(['status' => 'ok']);
@@ -43,6 +44,15 @@ Route::prefix('v1')->group(function () {
             Route::post('/favorites', [FavoriteController::class, 'store']);
 
             Route::delete('/favorites/{id}', [FavoriteController::class, 'destroy'])->whereNumber('id');
+
+            // Carrito
+            Route::get('/cart', [CartController::class, 'index']);
+
+            Route::post('/cart/items', [CartController::class, 'store']);
+
+            Route::patch('/cart/items/{id}', [CartController::class, 'update'])->whereNumber('id');
+
+            Route::delete('/cart/items/{id}', [CartController::class, 'destroy'])->whereNumber('id');
         });
 
         // Operaciones del personal de tienda.
