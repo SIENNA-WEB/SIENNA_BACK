@@ -69,6 +69,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 422 => 'Error de validación.',
                 429 => 'Demasiadas solicitudes.',
                 500 => 'Error interno del servidor.',
+                501 => 'Funcionalidad no implementada.',
                 503 => 'Servicio no disponible.',
                 default => 'No fue posible procesar la solicitud.',
             };

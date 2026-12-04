@@ -1,16 +1,31 @@
 <?php
 
-use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
+
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\MfaController;
+use App\Http\Controllers\SessionController;
+use App\Http\Controllers\OtpController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\ShopifyWebhookController;
+use App\Http\Controllers\StaffOrderController;
+use App\Http\Controllers\AdminProductController;
+use App\Http\Controllers\AdminInventoryController;
 
+// Estado de la API.
 Route::get('/health', function () {
     return response()->json(['status' => 'ok']);
 });
+
+// Webhooks externos.
+Route::post('/webhooks/shopify/orders', [ShopifyWebhookController::class, 'handle']);
 
 Route::prefix('v1')->group(function () {
 
@@ -18,59 +33,120 @@ Route::prefix('v1')->group(function () {
         return response()->json(['status' => 'ok']);
     });
 
+    // Autenticación y recuperación de cuenta.
     Route::prefix('auth')->group(function () {
 
-        Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
+        Route::middleware('throttle:5,1')->group(function () {
 
-        Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
+            Route::post('/register', [AuthController::class, 'register']);
+
+            Route::post('/login', [AuthController::class, 'login']);
+
+            Route::post('/forgot-password', [PasswordResetController::class, 'forgot']);
+
+            Route::post('/reset-password', [PasswordResetController::class, 'reset']);
+
+            Route::post('/mfa/verify', [MfaController::class, 'verify']);
+
+            Route::post('/otp/send', [OtpController::class, 'send']);
+
+            Route::post('/otp/verify', [OtpController::class, 'verify']);
+        });
 
         Route::middleware('auth:sanctum')->group(function () {
 
-            Route::get('/me', [AuthController::class, 'me'])->middleware('active');
-
             Route::post('/logout', [AuthController::class, 'logout']);
+
+            Route::middleware('active')->group(function () {
+
+                Route::get('/me', [AuthController::class, 'me']);
+
+                Route::post('/mfa/setup', [MfaController::class, 'setup']);
+
+                Route::get('/sessions', [SessionController::class, 'index']);
+
+                Route::delete('/sessions/{id}', [SessionController::class, 'destroy'])
+                    ->whereNumber('id');
+            });
         });
     });
 
-    Route::middleware(['auth:sanctum', 'active'])->group(function () {
-
-        Route::get('/user', [AuthController::class, 'me']);
-
-        // Favoritos, carrito y pedidos propios.
-        Route::middleware('role:customer')->group(function () {
-
-            Route::get('/favorites', [FavoriteController::class, 'index']);
-
-            Route::post('/favorites', [FavoriteController::class, 'store']);
-
-            Route::delete('/favorites/{id}', [FavoriteController::class, 'destroy'])->whereNumber('id');
-
-            // Carrito
-            Route::get('/cart', [CartController::class, 'index']);
-
-            Route::post('/cart/items', [CartController::class, 'store']);
-
-            Route::patch('/cart/items/{id}', [CartController::class, 'update'])->whereNumber('id');
-
-            Route::delete('/cart/items/{id}', [CartController::class, 'destroy'])->whereNumber('id');
-        });
-
-        // Operaciones del personal de tienda.
-        Route::prefix('staff')->middleware('role:employee')->group(function () {
-            //
-        });
-
-        // Administración del catálogo e inventario.
-        Route::prefix('admin')->middleware('role:admin')->group(function () {
-            //
-        });
-    });
-
+    // Catálogo público.
     Route::get('/categories', [CategoryController::class, 'index']);
 
     Route::get('/products', [ProductController::class, 'index']);
 
-    Route::get('/products/{id}', [ProductController::class, 'show'])->whereNumber('id');
+    Route::get('/products/{id}', [ProductController::class, 'show'])
+        ->whereNumber('id');
 
-    Route::get('/variants/{id}/availability', [InventoryController::class, 'availability'])->whereNumber('id');
+    Route::get('/variants/{id}/availability', [InventoryController::class, 'availability'])
+        ->whereNumber('id');
+
+    // Operaciones autenticadas.
+    Route::middleware(['auth:sanctum', 'active'])->group(function () {
+
+        Route::get('/user', [AuthController::class, 'me']);
+
+        // Operaciones del cliente.
+        Route::middleware('role:customer')->group(function () {
+
+            // Favoritos.
+            Route::get('/favorites', [FavoriteController::class, 'index']);
+
+            Route::post('/favorites', [FavoriteController::class, 'store']);
+
+            Route::delete('/favorites/{id}', [FavoriteController::class, 'destroy'])
+                ->whereNumber('id');
+
+            // Carrito.
+            Route::get('/cart', [CartController::class, 'index']);
+
+            Route::post('/cart/items', [CartController::class, 'store']);
+
+            Route::patch('/cart/items/{id}', [CartController::class, 'update'])
+                ->whereNumber('id');
+
+            Route::delete('/cart/items/{id}', [CartController::class, 'destroy'])
+                ->whereNumber('id');
+
+            // Pedidos y checkout.
+            Route::post('/orders/prepare', [OrderController::class, 'prepare']);
+
+            Route::post('/orders/{ref}/checkout', [CheckoutController::class, 'store']);
+
+            Route::get('/orders/{ref}/status', [OrderController::class, 'status']);
+
+            // Historial de pedidos.
+            Route::get('/my/orders', [OrderController::class, 'index']);
+
+            Route::get('/my/orders/{id}', [OrderController::class, 'show'])
+                ->whereNumber('id');
+        });
+
+        // Personal de tienda.
+        Route::prefix('staff')->middleware('role:employee')->group(function () {
+
+            Route::get('/orders', [StaffOrderController::class, 'index']);
+
+            Route::patch('/orders/{id}/ready', [StaffOrderController::class, 'ready'])
+                ->whereNumber('id');
+
+            Route::patch('/orders/{id}/delivered', [StaffOrderController::class, 'delivered'])
+                ->whereNumber('id');
+        });
+
+        // Administración.
+        Route::prefix('admin')->middleware('role:admin')->group(function () {
+
+            Route::get('/products', [AdminProductController::class, 'index']);
+
+            Route::post('/products', [AdminProductController::class, 'store']);
+
+            Route::patch('/products/{id}', [AdminProductController::class, 'update'])
+                ->whereNumber('id');
+
+            Route::patch('/inventory/{variantId}', [AdminInventoryController::class, 'update'])
+                ->whereNumber('variantId');
+        });
+    });
 });
