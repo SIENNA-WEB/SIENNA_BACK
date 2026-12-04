@@ -84,4 +84,8 @@ class User extends Authenticatable
     {
         return $this->hasOne(MfaCredential::class);
     }
+    public function outfits()
+    {
+        return $this->hasMany(Outfit::class);
+    }
 }
