@@ -43,8 +43,11 @@ class AuthController extends Controller
             ], 401);
         }
 
+        $deviceName = $request->validated('device_name')
+            ?? 'Dispositivo desconocido';
+
         $token = $user->createToken(
-            'sienna-auth',
+            $deviceName,
             ['*'],
             now()->addDay()
         )->plainTextToken;

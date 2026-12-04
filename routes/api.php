@@ -65,8 +65,9 @@ Route::prefix('v1')->group(function () {
 
                 Route::get('/sessions', [SessionController::class, 'index']);
 
-                Route::delete('/sessions/{id}', [SessionController::class, 'destroy'])
-                    ->whereNumber('id');
+                Route::delete('/sessions/others', [SessionController::class, 'destroyOthers']);
+
+                Route::delete('/sessions/{id}', [SessionController::class, 'destroy'])->whereNumber('id');
             });
         });
     });
