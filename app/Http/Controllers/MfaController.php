@@ -3,16 +3,28 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\MfaCredential;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
+use Laravel\Sanctum\PersonalAccessToken;
 use PragmaRX\Google2FA\Google2FA;
 
 class MfaController extends Controller
 {
+    public function status(Request $request)
+    {
+        $credential = $request->user()->mfaCredential;
+
+        return response()->json([
+            'enabled' => (bool) $credential?->enabled,
+            'pending' => $credential !== null && !$credential->enabled,
+        ])->header('Cache-Control', 'no-store');
+    }
+
     public function setup(Request $request)
     {
         $request->validate([
@@ -78,16 +90,7 @@ class MfaController extends Controller
 
             abort_if($credential->enabled, 409);
 
-            $google2fa = new Google2FA();
-
-            $step = $google2fa->verifyKeyNewer(
-                $credential->totp_secret_encrypted,
-                (string) $request->code,
-                0,
-                1
-            );
-
-            abort_if($step === false, 422);
+            $this->verifyTotpCode($credential, (string) $request->code);
 
             $codes = [];
 
@@ -97,21 +100,118 @@ class MfaController extends Controller
 
             $credential->update([
                 'enabled' => true,
-                'last_used_step' => $step,
                 'backup_codes_hashed' => array_map(
                     fn ($code) => Hash::make($code),
                     $codes
                 ),
             ]);
 
-            $user->tokens()->delete();
+            $currentToken = $user->currentAccessToken();
+            if ($currentToken instanceof PersonalAccessToken) {
+                $user->tokens()
+                    ->where('id', '!=', $currentToken->getKey())
+                    ->delete();
+            } else {
+                $user->tokens()->delete();
+            }
 
             return $codes;
         });
 
+        RateLimiter::clear('mfa:attempts:' . $user->id);
+
         return response()->json([
-            'message' => 'MFA activado. Inicia sesión nuevamente.',
-            'backup_codes' => $codes,
+            'message' => 'MFA activado. Las demás sesiones fueron revocadas.',
+            'enabled' => true,
+            'recovery_codes' => $codes,
+        ])->header('Cache-Control', 'no-store');
+    }
+
+    public function disable(Request $request)
+    {
+        $data = $request->validate([
+            'password' => 'required|string',
+            'code' => 'required|digits:6',
+        ]);
+
+        $user = $request->user();
+        $this->limitAttempts($user->id);
+
+        DB::transaction(function () use ($user, $data) {
+            $lockedUser = User::whereKey($user->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            abort_unless(
+                Hash::check($data['password'], $lockedUser->password),
+                403
+            );
+
+            $credential = $lockedUser->mfaCredential()
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            abort_unless($credential->enabled, 409);
+
+            $this->verifyTotpCode($credential, $data['code']);
+            $credential->delete();
+        }, 3);
+
+        RateLimiter::clear('mfa:attempts:' . $user->id);
+
+        return response()->json([
+            'enabled' => false,
+            'pending' => false,
+        ])->header('Cache-Control', 'no-store');
+    }
+
+    public function regenerateRecoveryCodes(Request $request)
+    {
+        $data = $request->validate([
+            'password' => 'required|string',
+            'code' => 'required|digits:6',
+        ]);
+
+        $user = $request->user();
+        $this->limitAttempts($user->id);
+
+        $codes = DB::transaction(function () use ($user, $data) {
+            $lockedUser = User::whereKey($user->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            abort_unless(
+                Hash::check($data['password'], $lockedUser->password),
+                403
+            );
+
+            $credential = $lockedUser->mfaCredential()
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            abort_unless($credential->enabled, 409);
+
+            $this->verifyTotpCode($credential, $data['code']);
+
+            $codes = [];
+            for ($i = 0; $i < 8; $i++) {
+                $codes[] = Str::upper(Str::random(12));
+            }
+
+            $credential->update([
+                'backup_codes_hashed' => array_map(
+                    fn ($code) => Hash::make($code),
+                    $codes
+                ),
+            ]);
+
+            return $codes;
+        }, 3);
+
+        RateLimiter::clear('mfa:attempts:' . $user->id);
+
+        return response()->json([
+            'recovery_codes' => $codes,
         ])->header('Cache-Control', 'no-store');
     }
 
@@ -229,6 +329,7 @@ class MfaController extends Controller
             }, 3);
 
             Cache::forget($key);
+            RateLimiter::clear('mfa:attempts:' . $challenge['user_id']);
 
             return response()->json($result)
                 ->header('Cache-Control', 'no-store');
@@ -248,5 +349,23 @@ class MfaController extends Controller
         );
 
         RateLimiter::hit($key, 300);
+    }
+
+    private function verifyTotpCode(
+        MfaCredential $credential,
+        string $code
+    ): void {
+        $step = (new Google2FA())->verifyKeyNewer(
+            $credential->totp_secret_encrypted,
+            $code,
+            $credential->last_used_step ?? 0,
+            1
+        );
+
+        abort_if($step === false, 422);
+
+        $credential->update([
+            'last_used_step' => $step,
+        ]);
     }
 }

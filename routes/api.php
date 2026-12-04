@@ -70,9 +70,15 @@ Route::prefix('v1')->group(function () {
 
                 Route::patch('/me', [AuthController::class, 'updateProfile'])->middleware('role:customer');
 
+                Route::get('/mfa/status', [MfaController::class, 'status']);
+
                 Route::post('/mfa/setup', [MfaController::class, 'setup'])->middleware('throttle:5,1');
 
                 Route::post('/mfa/confirm', [MfaController::class, 'confirm'])->middleware('throttle:5,1');
+
+                Route::post('/mfa/disable', [MfaController::class, 'disable'])->middleware('throttle:5,1');
+
+                Route::post('/mfa/recovery-codes', [MfaController::class, 'regenerateRecoveryCodes'])->middleware('throttle:5,1');
 
                 Route::get('/sessions', [SessionController::class, 'index']);
 
