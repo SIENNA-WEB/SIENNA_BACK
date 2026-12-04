@@ -15,7 +15,8 @@ class Variant extends Model
         'product_id',
         'sku',
         'active',
-        ];
+        'shopify_variant_gid',
+    ];
 
     protected function casts(): array
     {

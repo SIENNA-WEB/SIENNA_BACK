@@ -28,6 +28,15 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'shopify' => [
+        'shop' => env('SHOPIFY_SHOP_DOMAIN'),
+        'api_version' => env('SHOPIFY_API_VERSION'),
+        'client_id' => env('SHOPIFY_CLIENT_ID'),
+        'client_secret' => env('SHOPIFY_CLIENT_SECRET'),
+        'storefront_token' => env('SHOPIFY_STOREFRONT_ACCESS_TOKEN'),
+        'webhook_secret' => env('SHOPIFY_CLIENT_SECRET'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
