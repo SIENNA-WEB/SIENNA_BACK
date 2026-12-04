@@ -147,9 +147,9 @@ Esta comprobación permite verificar la disponibilidad del backend, pero no vali
 
 ### 3.6 Configuración CORS
 
-Se configuró CORS (Cross-Origin Resource Sharing) mediante el archivo config/cors.php, con el objetivo de permitir la comunicación entre el frontend desarrollado en Angular y el backend desarrollado en Laravel durante el desarrollo local.
+Se configura CORS mediante `config/cors.php`, usando `FRONTEND_URL` para limitar los orígenes permitidos. Admite varios orígenes separados por comas; en producción debe contener el origen exacto del frontend, sin ruta.
 
-* Origen permitido: http://localhost:4200.
+* Origen local por defecto: http://localhost:4200.
 * Rutas permitidas: api/* y sanctum/csrf-cookie.
 * Credenciales permitidas: sí.
 
