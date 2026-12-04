@@ -15,18 +15,11 @@ return new class extends Migration
             $table->char('currency', 3)->default('MXN');
         });
 
-        DB::table('orders')
-            ->whereNull('order_ref')
-            ->orderBy('id')
-            ->chunkById(100, function ($orders) {
-                foreach ($orders as $order) {
-                    DB::table('orders')
-                        ->where('id', $order->id)
-                        ->update([
-                            'order_ref' => (string) Str::uuid(),
-                        ]);
-                }
-            });
+        DB::table('orders')->whereNull('order_ref')->orderBy('id')->chunkById(100, function ($orders) {
+            foreach ($orders as $order) {
+                DB::table('orders')->where('id', $order->id)->update(['order_ref' => (string) Str::uuid(),]);
+            }
+        });
 
         Schema::table('orders', function (Blueprint $table) {
             $table->uuid('order_ref')->nullable(false)->change();
