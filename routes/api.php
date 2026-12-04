@@ -20,6 +20,8 @@ use App\Http\Controllers\AdminProductController;
 use App\Http\Controllers\AdminInventoryController;
 use App\Http\Controllers\PreferenceController;
 use App\Http\Controllers\AdminUserController;
+use App\Http\Controllers\AdminCategoryController;
+use App\Http\Controllers\AdminVariantController;
 
 // Estado de la API.
 Route::get('/health', function () {
@@ -140,26 +142,54 @@ Route::prefix('v1')->group(function () {
         // Administración.
         Route::prefix('admin')->middleware('role:admin')->group(function () {
 
+            // Productos.
             Route::get('/products', [AdminProductController::class, 'index']);
-
             Route::post('/products', [AdminProductController::class, 'store']);
+
+            Route::get('/products/{id}', [AdminProductController::class, 'show'])->whereNumber('id');
 
             Route::patch('/products/{id}', [AdminProductController::class, 'update'])->whereNumber('id');
 
+            Route::delete('/products/{id}', [AdminProductController::class, 'destroy'])->whereNumber('id');
+
+            // Categorias.
+            Route::get('/categories', [AdminCategoryController::class, 'index']);
+            Route::post('/categories', [AdminCategoryController::class, 'store']);
+
+            Route::patch('/categories/{id}', [AdminCategoryController::class, 'update'])->whereNumber('id');
+
+            Route::delete('/categories/{id}', [AdminCategoryController::class, 'destroy'])->whereNumber('id');
+
+            // Variantes.
+            Route::get('/variants', [AdminVariantController::class, 'index']);
+            Route::post('/variants', [AdminVariantController::class, 'store']);
+
+            Route::patch('/variants/{id}', [AdminVariantController::class, 'update'])->whereNumber('id');
+
+            Route::delete('/variants/{id}', [AdminVariantController::class, 'destroy'])->whereNumber('id');
+
+            // Inventario.
+            Route::get('/inventory', [AdminInventoryController::class, 'index']);
+
             Route::patch('/inventory/{variantId}', [AdminInventoryController::class, 'update'])->whereNumber('variantId');
 
-            // Administración de usuarios.
+            Route::get('/inventory/{variantId}/movements', [AdminInventoryController::class, 'movements'])->whereNumber('variantId');
+
             Route::get('/users', [AdminUserController::class, 'index']);
-            
-            Route::get('/users/{id}', [AdminUserController::class, 'show'])->whereNumber('id');
-            
+
             Route::post('/users', [AdminUserController::class, 'store']);
-            
-            Route::patch('/users/{id}', [AdminUserController::class, 'update'])->whereNumber('id');
-            
-            Route::patch('/users/{id}/role', [AdminUserController::class, 'updateRole'])->whereNumber('id');
-            
-            Route::patch('/users/{id}/status', [AdminUserController::class, 'updateStatus'])->whereNumber('id');
+
+            Route::get('/users/{id}', [AdminUserController::class, 'show'])
+                ->whereNumber('id');
+
+            Route::patch('/users/{id}', [AdminUserController::class, 'update'])
+                ->whereNumber('id');
+
+            Route::patch('/users/{id}/role', [AdminUserController::class, 'updateRole'])
+                ->whereNumber('id');
+
+            Route::patch('/users/{id}/status', [AdminUserController::class, 'updateStatus'])
+                ->whereNumber('id');
         });
     });
 });

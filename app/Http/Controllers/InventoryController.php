@@ -8,12 +8,15 @@ class InventoryController extends Controller
 {
     public function availability(int $id)
     {
-        $variant = Variant::whereHas(
-            'product',
-            fn ($query) => $query->where('active', true)
-        )
-        ->with('inventory')
-        ->findOrFail($id);
+        $variant = Variant::where('active', true)
+            ->whereHas('product', function ($query) {
+                $query->where('active', true)
+                    ->whereHas('category', function ($category) {
+                        $category->where('active', true);
+                    });
+            })
+            ->with('inventory')
+            ->findOrFail($id);
 
         $available = $variant->inventory?->available ?? 0;
 

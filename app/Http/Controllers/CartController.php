@@ -115,10 +115,14 @@ class CartController extends Controller
 
     private function getActiveVariant(int $id): Variant
     {
-        return Variant::whereHas(
-            'product',
-            fn ($query) => $query->where('active', true)
-        )->findOrFail($id);
+        return Variant::where('active', true)
+            ->whereHas('product', function ($query) {
+                $query->where('active', true)
+                    ->whereHas('category', function ($category) {
+                        $category->where('active', true);
+                    });
+            })
+            ->findOrFail($id);
     }
 
     private function validateStock(Variant $variant, int $quantity): void
@@ -142,6 +146,7 @@ class CartController extends Controller
         $variants = $cart->variants()
             ->with([
                 'product.images',
+                'product.category',
                 'inventory',
             ])
             ->orderBy('variants.id')
@@ -169,8 +174,7 @@ class CartController extends Controller
                 'unit_price' => $unitPriceCents / 100,
                 'subtotal' => ($unitPriceCents * $quantity) / 100,
                 'stock' => $available,
-                'available' => $variant->product->active
-                    && $available >= $quantity,
+                'available' => $variant->active && $variant->product->active && $variant->product->category->active && $available >= $quantity,
                 'images' => $variant->product->images,
             ];
         });

@@ -14,12 +14,14 @@ class Variant extends Model
         'price',
         'product_id',
         'sku',
-    ];
+        'active',
+        ];
 
     protected function casts(): array
     {
         return [
             'price' => 'decimal:2',
+            'active' => 'boolean',
         ];
     }
 

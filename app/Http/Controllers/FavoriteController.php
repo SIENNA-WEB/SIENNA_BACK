@@ -16,7 +16,7 @@ class FavoriteController extends Controller
             ->with([
                 'product.category',
                 'product.images',
-                'product.variants.inventory',
+                'product.variants' => fn($query) => $query->where('active', true)->with('inventory'),
             ])
             ->orderByDesc('saved_at')
             ->get();
