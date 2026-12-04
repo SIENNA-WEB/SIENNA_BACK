@@ -5,7 +5,7 @@
 **Actualizado:** 26 de octubre de 2026  
 **Repositorio backend:** [SIENNA_BACK](https://github.com/SIENNA-WEB/SIENNA_BACK) · **Frontend/documentación principal:** [SIENNA_FRONT](https://github.com/SIENNA-WEB/SIENNA_FRONT).
 
-> Este repositorio contiene la **base inicial de Laravel**. No se presenta como API ya implementada ni como un backend conectado a MySQL: el alcance actual acreditado es inicialización, configuración del proyecto y documentación técnica. El maquetado Angular de los tres perfiles —incluidas las vistas responsive— está implementado en **SIENNA_FRONT**. El README académico completo de Unidad 1 + Unidad 2 reside allí, con enlaces a Figma, UML, DER, diccionario y los PR reales.
+> Este README conserva la documentación de Unidades 1 y 2 y añade una actualización de Unidad 3. La copia local actual contiene una API Laravel parcial, middleware de autenticación/roles, migraciones de dominio y pruebas Pest. Esto no equivale a integración E2E, cobertura completa, puesta en producción ni cumplimiento total del MVP. El frontend y la documentación académica ampliada están en [SIENNA_FRONT](https://github.com/SIENNA-WEB/SIENNA_FRONT).
 
 ## Índice
 
@@ -19,6 +19,13 @@
 8. [Pruebas y verificación](#8-pruebas-y-verificación)
 9. [Evidencias y cobertura de la rúbrica](#9-evidencias-y-cobertura-de-la-rúbrica)
 10. [Pendientes, decisiones y conclusión](#10-pendientes-decisiones-y-conclusión)
+11. [Unidad 3: estado técnico y alcance](#11-unidad-3-estado-técnico-y-alcance)
+12. [API, migraciones e integración](#12-api-migraciones-e-integración)
+13. [Seguridad y patrones de diseño](#13-seguridad-y-patrones-de-diseño)
+14. [Pruebas: resultados y escenarios propuestos](#14-pruebas-resultados-y-escenarios-propuestos)
+15. [Riesgos, defectos y metodología](#15-riesgos-defectos-y-metodología)
+16. [Despliegue, logging y manual operativo](#16-despliegue-logging-y-manual-operativo)
+17. [Trazabilidad con la rúbrica U3](#17-trazabilidad-con-la-rúbrica-u3)
 
 ---
 
@@ -51,15 +58,16 @@ La tabla presenta las responsabilidades de **Natalia y Mike** en la etapa actual
 
 | Elemento | Tecnología declarada | Estado y alcance real |
 |---|---|---|
-| Framework API | Laravel 13 | Versión 13.44.1 verificada localmente. |
+| Framework API | Laravel 13 | Requisito `^13.17` en `composer.json`; el README histórico reporta 13.44.1 localmente. |
 | Lenguaje | PHP 8.4 en el README inicial | Versión 8.4.27 utilizada en el entorno de desarrollo. |
 | Dependencias | Composer | Dependencias instaladas. |
-| Base de datos | MySQL | Configuración realizada; migraciones pendientes de verificación. |
-| Autenticación | Laravel Sanctum 4.5.0 | Dependencia instalada; autenticación pendiente de implementación. |
-| Cliente HTTP | Angular 22 en repositorio separado | CORS configurado; integración funcional pendiente. |
+| Base de datos | MySQL | Existen migraciones para tablas base y dominios del proyecto; ejecución/estado deben comprobarse en una base aislada. |
+| Autenticación | Laravel Sanctum `^4.0` | Rutas de registro, login, perfil y logout presentes; MFA y recuperación no aparecen completos en el contrato actual. |
+| API | Laravel Routes / Controllers | Catálogo, disponibilidad, favoritos y carrito tienen rutas declaradas; los grupos de staff/admin están vacíos. |
+| Cliente HTTP | Angular 22 en repositorio separado | Hay adaptador/proxy preparados; no se presenta una prueba E2E actual como evidencia de integración completa. |
 | Pagos | Pasarela externa por seleccionar | No existe integración real verificada. |
 
-La presencia del framework no acredita autenticación, endpoints, catálogos, pagos, inventario ni pruebas funcionales. Las funciones siguientes son especificaciones del **diseño**, hasta que existan en código y puedan probarse.
+La presencia de clases, rutas o migraciones acredita artefactos de código, no operación en servidor. La disponibilidad de endpoints, persistencia, controles de acceso, compra completa y pruebas funcionales se limita a lo que se describe y evidencia en los apartados de Unidad 3.
 
 ---
 
@@ -162,16 +170,16 @@ flowchart LR
   end
   subgraph FRONT[SIENNA_FRONT - Angular]
     UI[Interfaz Angular responsiva - implementada por Mike]
-    ROUTER[Rutas y navegación por validar]
+    ROUTER[Rutas y navegación Angular]
     HTTP[Cliente HTTP / API]
   end
   subgraph BACK[SIENNA_BACK - Laravel]
-    ROUTES[Rutas API - pendientes]
-    AUTH[Autenticación y autorización - pendientes]
-    SERVICES[Reglas: catálogo, inventario, checkout, pickup - pendientes]
-    ORM[Modelos y migraciones - pendientes]
+    ROUTES[Rutas API parciales - ver §12]
+    AUTH[Sanctum y middleware active/role]
+    SERVICES[Catálogo, inventario y carrito parciales; checkout/pickup pendientes]
+    ORM[Modelos y migraciones presentes; estado por validar]
   end
-  DB[(MySQL - integración pendiente)]
+  DB[(MySQL - estado de conexión/migración por validar)]
   PAY[[Pasarela de pago - proveedor sin seleccionar]]
   BROWSER --> UI
   UI --> ROUTER
@@ -233,7 +241,7 @@ La **referencia de todos los campos, tipos SQL, PK/FK, nulos, `UNIQUE` y `CHECK`
 - `Pedido.FechaPedido`: `DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP` en el modelo aprobado.
 - `Producto.Activo`: `BOOLEAN NOT NULL DEFAULT TRUE` en el modelo aprobado.
 
-La descripción anterior es una **decisión de esquema**, no una migración aplicada. Las variaciones de nombres entre el informe de Unidad 1 y la nueva versión deben resolverse antes de crear las tablas. El antiguo diseño planteaba `EventoPago`; **no forma parte de las 21 entidades vigentes**. No agregarlo sin nueva decisión.
+La descripción anterior es una **decisión de esquema**; el repositorio ya contiene migraciones de dominio, pero su estado aplicado no se certifica aquí. En el código se observan `products.active` y `orders.ordered_at`; cotejar su correspondencia con `Producto.Activo` y `Pedido.FechaPedido` del diccionario/modelo aprobado, además de revisar convenciones y relaciones. Las variaciones de nombres entre el informe de Unidad 1 y la nueva versión deben resolverse antes de considerar final la persistencia. El antiguo diseño planteaba `EventoPago`; **no forma parte de las 21 entidades vigentes**. No agregarlo sin nueva decisión.
 
 ### 5.4 Reglas de integridad a implementar
 
@@ -280,7 +288,7 @@ El retorno del navegador no basta para aceptar un pago. El proveedor específico
 
 La transición requiere permisos del actor, existencia de pedido confirmado y bitácora en `HistorialEstado`. El personal debe verificar `Id_pedido` como folio al entregar. Las reglas de cancelación, devolución y expiración no se asumen hasta definirse explícitamente.
 
-### 6.3 Endpoints de referencia para diseño, NO implementados
+### 6.3 Contrato de referencia y rutas existentes
 
 Esta tabla es **propuesta de contrato**, útil para distribuir trabajo y relacionar pantallas. **No afirmar que estas rutas ya existen**:
 
@@ -301,6 +309,8 @@ Esta tabla es **propuesta de contrato**, útil para distribuir trabajo y relacio
 | GET | `/api/admin/pagos` | Solo consulta de pagos | Admin |
 
 **Previo a la implementación:** definir contratos JSON con campos y errores, autenticación elegida, validadores, rutas y pruebas; cotejar con Figma y el diccionario vigente. No almacenar datos de tarjeta ni secretos en repositorios.
+
+**Actualización del código local:** `routes/api.php` ya declara rutas para salud, registro/login/logout con Sanctum, perfil, catálogo, disponibilidad, favoritos y carrito. Las rutas implementadas se inventarían en §12; la tabla anterior sigue siendo un contrato de referencia y no debe leerse como evidencia de que checkout, pedidos, pagos o módulos administrativos existan.
 
 ---
 
@@ -365,7 +375,7 @@ Revisor diferente del autor; pendiente de aprobación documentada.
 
 **Organización:** [SIENNA-WEB](https://github.com/SIENNA-WEB). El profesor figura como miembro según la captura proporcionada; el equipo confirmó su acceso a `SIENNA_FRONT` y `SIENNA_BACK`.
 
-**SIENNA_BACK:** en el [historial de commits](https://github.com/SIENNA-WEB/SIENNA_BACK/commits/main/) se documentan la **inicialización del proyecto Laravel** (12/10/2026) y actualizaciones posteriores del README (26/10/2026). Esta evidencia **no acredita endpoints, integración MySQL ni PR de backend que no consten**.
+**SIENNA_BACK:** el historial local de `main` muestra que el 04/12/2026 se integraron PR [#19 — favoritos](https://github.com/SIENNA-WEB/SIENNA_BACK/pull/19), [#20 — carrito](https://github.com/SIENNA-WEB/SIENNA_BACK/pull/20), [#21 — multimedia](https://github.com/SIENNA-WEB/SIENNA_BACK/pull/21), [#22 — pruebas automatizadas](https://github.com/SIENNA-WEB/SIENNA_BACK/pull/22) y [#23 — contrato API](https://github.com/SIENNA-WEB/SIENNA_BACK/pull/23). El reporte JUnit incluido registra 72 tests/335 aserciones. La PR #23 añadió rutas de Sprint 2, pero varios controladores aún responden 501; la integración MySQL/E2E y despliegue no se infieren del merge.
 
 **SIENNA_FRONT:** cuatro PR integrados con autoría de Natalia y Mike: [#1 — Base Angular](https://github.com/SIENNA-WEB/SIENNA_FRONT/pull/1), [#2 — Catálogo y detalle](https://github.com/SIENNA-WEB/SIENNA_FRONT/pull/2), [#3 — Carrito y checkout](https://github.com/SIENNA-WEB/SIENNA_FRONT/pull/3) y [#4 — Personal y Administración](https://github.com/SIENNA-WEB/SIENNA_FRONT/pull/4). Sus aprobaciones fueron confirmadas por el equipo; para revisar quién las otorgó, consultar **Reviews** de cada solicitud.
 
@@ -375,18 +385,18 @@ Se mantiene el principio de revisión cruzada y el manejo de secretos. No se da 
 
 | Comprobación | Procedimiento de verificación | Estado |
 |---|---|---|
-| Proyecto Laravel | `php artisan --version`, `php artisan serve` | Verificado: Laravel 13.44.1 |
-| Dependencias | `composer install`, `composer validate` | Instaladas y validadas correctamente |
-| Rutas existentes | `php artisan route:list` | Verificadas |
-| Health Check | GET /api/health mediante Postman | Verificado: HTTP 200 OK |
-| Configuración CORS | Solicitud mediante Postman con encabezado Origin: http://localhost:4200 | Encabezados CORS verificados |
-| BD / migraciones | Configurar MySQL de prueba; revisar y ejecutar migraciones bajo control | Migraciones iniciales y de Sanctum ejecutadas correctamente |
-| Autenticación y RBAC | Probar cliente, personal y admin; exigir denegación a no autorizado | Pendiente |
-| Inventario y reservas | Probar existencias/reservado, concurrencia y rollback | Pendiente |
-| Checkout y pago | Usar entorno de prueba de proveedor elegido; verificar rechazo/aprobación e idempotencia | Pendiente, proveedor sin seleccionar |
-| Estados pickup | Registrar transiciones legales/ilegales y bitácora | Pendiente |
-| Integración frontend | Navegar y validar datos reales por API | Pendiente |
-| Seguridad y secretos | Revisar .gitignore, archivos preparados y permisos | Exclusión de .env verificada; .env.example sin credenciales privadas |
+| Proyecto Laravel / dependencias | `php artisan --version`, `composer validate` | El README de U2 reportaba Laravel 13.44.1 y dependencias locales instaladas; no se reejecutó en esta actualización |
+| Rutas | `routes/api.php` | Rutas visibles en el código local; no se verificó un servidor activo |
+| Health Check / CORS | Postman con origen permitido | El README previo reporta comprobaciones satisfactorias; no revalidadas en esta actualización |
+| Migraciones | Revisar y ejecutar en MySQL aislado | Hay migraciones base y de dominio; el estado aplicado requiere `php artisan migrate:status` en entorno seguro |
+| Autenticación, RBAC y ownership | Pest / feature tests | El reporte Sprint 1 registra cobertura de auth/tokens/roles y aislamiento de recursos; 72 tests totales, 335 aserciones |
+| Inventario, catálogo, favoritos y carrito | Pest / feature tests | Incluidos en la suite reportada; ver [`testing-sprint-1.xml`](docs/testing-sprint-1.xml) |
+| Checkout, pago y estados pickup | Entorno de prueba del proveedor, una vez acordado | Pendiente; rutas declaradas, controladores 501 y proveedor sin confirmar |
+| Integración frontend–API | Levantar ambos servicios y ejecutar flujo conectado | Pendiente de evidencia E2E |
+| MFA/OTP/recuperación/sesiones API | Feature tests del flujo completo | Pendiente; endpoints declarados, controladores 501 |
+| Seguridad y secretos | Revisar `.gitignore`, entorno y configuración | Aplicar revisión final sin publicar `.env`, tokens ni datos personales |
+
+**Precaución de ejecución:** `phpunit.xml` fuerza `DB_CONNECTION=mysql` y `DB_DATABASE=sienna_testing`, y `tests/TestCase.php` comprueba ambiente, driver y nombre. El reporte incluido registra una ejecución satisfactoria, pero antes de reproducirla hay que confirmar que `sienna_testing` es una base aislada y desechable; no apuntar pruebas con migraciones a una base de uso real.
 
 Las pruebas funcionales no se dan por aprobadas con diagramas, mockups ni rutas propuestas. Cualquier prueba ejecutada debe registrarse con fecha, entorno, comandos, resultado y responsable.
 
@@ -426,10 +436,161 @@ Cumplimiento de las actividades, calidad, creatividad, presentación y orden, or
 
 Las siguientes actividades pertenecen a **la evolución del MVP**, no al alcance de maquetado documentado como resultado de Unidad 2:
 
-1. Acordar versión efectiva de PHP/Laravel y registrar salida de `php artisan --version` y `php artisan route:list` en el entorno de desarrollo.
-2. Crear migraciones a partir del **DER actualizado**, incluyendo `Pedido.FechaPedido`, `Producto.Activo` e `Id_pedido` como folio; probar claves foráneas e integridad de existencias.
-3. Construir endpoints y autenticación/autorización por rol en Laravel; mantener el contrato API sincronizado con Angular.
-4. Integrar una pasarela de pago validada, proteger secretos y garantizar idempotencia, reserva de inventario y registro seguro del pedido.
-5. Completar pruebas funcionales y de integración entre frontend, backend y base de datos.
+1. Revalidar versiones y rutas con `php artisan --version` y `php artisan route:list` en el entorno de desarrollo actual.
+2. Comparar las migraciones existentes con el **DER actualizado**; verificar relaciones, índices, datos semilla e integridad de existencias en base aislada.
+3. Completar operaciones staff/admin y alinear contrato Angular/API; añadir MFA, recuperación segura y administración remota de sesiones si forman parte del alcance de entrega.
+4. Implementar pedidos pickup, pago de prueba, webhook validado, idempotencia y autorización de propiedad antes de declarar integración comercial.
+5. Ejecutar Pest solo con `sienna_testing` confirmado como base aislada; completar pruebas E2E entre frontend, backend y base de datos.
 
-**Conclusión.** La Unidad 2 deja establecidas las bases documentales y de versionamiento de la solución SiennaWork: **SIENNA_FRONT** incorpora pantallas navegables y responsive para los tres perfiles, mientras que **SIENNA_BACK** cuenta con su proyecto Laravel inicializado y una especificación técnica que orienta el desarrollo posterior. La arquitectura, los casos UML, el DER y el diccionario delimitan responsabilidades y datos. Las contribuciones de Natalia y Mike y los PR de frontend están referenciados de forma verificable, sin atribuir al backend funciones o integraciones que aún no se han implementado.
+**Conclusión de Unidad 2.** La Unidad 2 dejó establecidas las bases documentales y de versionamiento de SiennaWork: **SIENNA_FRONT** incorpora pantallas navegables y responsive para los tres perfiles, mientras que **SIENNA_BACK** partió de Laravel y una especificación técnica que orientó el desarrollo. La sección de Unidad 3 actualiza el estado del código sin alterar ese antecedente.
+
+---
+
+## 11. Unidad 3: estado técnico y alcance
+
+**Corte documental:** 4 de diciembre de 2026. La carpeta local tiene más avance de backend que el ZIP descrito en el handoff. Se documenta lo visible en el código fuente actual, pero no se infiere que el servidor esté desplegado ni que las rutas estén integradas con Angular.
+
+| Componente | Evidencia actual en el repositorio | Límite |
+|---|---|---|
+| Laravel / PHP | `composer.json` declara Laravel `^13.17` y PHP `^8.3` | Versión runtime de la máquina debe confirmarse |
+| API | Rutas operativas parciales para autenticación, catálogo, disponibilidad, favoritos y carrito; endpoints adicionales declarados para Sprint 2 | Varias rutas de MFA, recuperación, sesiones, pedidos, Shopify, staff/admin tienen controlador placeholder que responde 501 |
+| Acceso | Sanctum, middleware `active` y middleware `role` en grupos protegidos; tests de autorización en el reporte Sprint 1 | No reemplaza pruebas de cada ruta/recurso ni hace implementados los grupos placeholder |
+| Datos | Migraciones framework/Sanctum y del dominio | Estado aplicado y compatibilidad real con MySQL por verificar |
+| Automatización | Reporte JUnit versionado: 72 tests, 335 aserciones, 0 errores/fallos | Reproducción requiere disponer de MySQL de pruebas `sienna_testing` aislado |
+
+El alcance de negocio sigue siendo tienda online con recolección pickup en una sola sucursal. Envío a domicilio, operación multisucursal, Shopify productivo y recomendaciones avanzadas no se agregan por inferencia.
+
+## 12. API, migraciones e integración
+
+### 12.1 Rutas presentes en `routes/api.php`
+
+| Método y ruta | Propósito | Middleware / estado |
+|---|---|---|
+| `GET /api/health`, `GET /api/v1/health` | Comprobación básica de disponibilidad | Público; respuesta declarada en código |
+| `POST /api/v1/auth/register`, `POST /api/v1/auth/login` | Registro e inicio de sesión | Público, `throttle:5,1` |
+| `GET /api/v1/auth/me`, `POST /api/v1/auth/logout` | Perfil autenticado y cierre del token actual | Sanctum; `/me` requiere `active` |
+| `POST /api/v1/auth/forgot-password`, `POST /api/v1/auth/reset-password` | Recuperación/cambio de contraseña | `throttle:5,1`; controlador placeholder, responde 501 |
+| `POST /api/v1/auth/mfa/verify`, `POST /api/v1/auth/otp/send`, `POST /api/v1/auth/otp/verify` | MFA y OTP | `throttle:5,1`; controladores placeholder, responden 501 |
+| `POST /api/v1/auth/mfa/setup` | Preparar configuración MFA | Sanctum + `active`; controlador placeholder, responde 501 |
+| `GET /api/v1/auth/sessions`, `DELETE /api/v1/auth/sessions/{id}` | Listado/revocación de sesiones | Sanctum + `active`; controlador placeholder, responde 501 |
+| `GET /api/v1/user` | Consultar usuario autenticado | Sanctum y `active` |
+| `GET /api/v1/categories`, `GET /api/v1/products`, `GET /api/v1/products/{id}` | Consulta de categorías/productos | Público |
+| `GET /api/v1/variants/{id}/availability` | Consultar disponibilidad de variante | Público |
+| `GET/POST /api/v1/favorites`, `DELETE /api/v1/favorites/{id}` | Consultar/agregar/quitar favoritos | Sanctum, usuario activo, rol `customer`; lógica implementada y cubierta por tests |
+| `GET/POST /api/v1/cart`, `PATCH/DELETE /api/v1/cart/items/{id}` | Consultar y modificar carrito | Sanctum, usuario activo, rol `customer`; valida existencia, disponibilidad y totales |
+| `POST /api/v1/orders/prepare`, `POST /api/v1/orders/{ref}/checkout`, `GET /api/v1/orders/{ref}/status`, `GET /api/v1/my/orders[/{id}]` | Preparación de compra, checkout y consulta de pedidos | Sanctum + `active` + rol `customer`; Order/CheckoutController placeholder, responde 501 |
+| `GET /api/v1/staff/orders`, `PATCH /api/v1/staff/orders/{id}/ready`, `PATCH /api/v1/staff/orders/{id}/delivered` | Operación de pedidos pickup | Sanctum + `active` + rol `employee`; controlador placeholder, responde 501 |
+| `GET/POST /api/v1/admin/products`, `PATCH /api/v1/admin/products/{id}`, `PATCH /api/v1/admin/inventory/{variantId}` | Administración de catálogo/inventario | Sanctum + `active` + rol `admin`; controladores placeholder, responde 501 |
+| `POST /api/webhooks/shopify/orders` | Webhook de pedidos Shopify | Ruta pública; controlador placeholder, responde 501; firma/verificación debe implementarse antes de habilitar |
+
+Los endpoints funcionales no deben confundirse con las rutas declaradas a modo de contrato: `CheckoutController`, `OrderController`, `StaffOrderController`, `AdminProductController`, `AdminInventoryController`, `MfaController`, `OtpController`, `PasswordResetController`, `SessionController` y `ShopifyWebhookController` contienen métodos que abortan con HTTP 501. La colección de referencia está en [`docs/SIENA API v1.postman_collection.json`](docs/SIENA%20API%20v1.postman_collection.json); sus requests no implican que el endpoint ya esté implementado.
+
+Para obtener la tabla del runtime: `php artisan route:list --path=api`. El resultado debe guardarse con fecha y commit; el listado estático no demuestra que la aplicación responda en red.
+
+### 12.2 Migraciones y persistencia
+
+El directorio `database/migrations` contiene 25 archivos: 4 de infraestructura Laravel/Sanctum y 21 asociados al dominio de SiennaWork. Algunas convenciones físicas del código (`products.active`, `orders.ordered_at`, entre otras) no usan exactamente los nombres lógicos del diccionario; documentar el mapeo y verificar columnas, claves y restricciones con [el DER y diccionario del frontend](https://github.com/SIENNA-WEB/SIENNA_FRONT#82-diccionario-completo-de-las-21-entidades). No ejecutar migraciones destructivas en datos compartidos.
+
+Procedimiento seguro sugerido para desarrollo: confirmar conexión y nombre de base; usar una base desechable local; inspeccionar `php artisan migrate:status`; revisar el diff de migraciones; recién entonces aplicar `php artisan migrate`. Las credenciales se configuran solo en `.env` local, fuera del repositorio. La disponibilidad de tablas no prueba que cada endpoint persista correctamente.
+
+### 12.3 Contrato pendiente
+
+Las rutas para sesiones múltiples/remotas, MFA, recuperación, checkout, pedidos y Shopify **ya están declaradas** en `routes/api.php`, pero varios controladores responden 501 como se detalla en §12.1. La presencia en la colección Postman tampoco representa implementación funcional. Completar contrato JSON, validación, códigos de error, idempotencia, propiedad de recursos y transiciones de pedido entre Natalia y Mike antes de marcar integración completa.
+
+## 13. Seguridad y patrones de diseño
+
+### Controles presentes en código
+
+- `auth:sanctum` protege endpoints de perfil, favoritos y carrito.
+- Middleware `active` evita acceso de usuarios deshabilitados en grupos protegidos.
+- Middleware `role:customer`, `role:employee` y `role:admin` delimita grupos por rol; los grupos de staff y admin requieren implementar sus operaciones.
+- `throttle:5,1` limita intentos de registro/login según la configuración de Laravel.
+- Las pruebas fuente incluyen rechazo de invitado/rol incorrecto, exclusión de usuario inactivo, tokens y un caso de propiedad de pedido.
+
+Los tests de Sprint 1 cubren autenticación, tokens, roles y separación de datos en favoritos/carrito; el reporte se describe en §14. MFA, recuperación de contraseñas y listado/revocación remota de sesiones aún responden 501 en los controladores placeholder. Los controladores de pedido, checkout, staff y admin también responden 501, aunque las rutas tienen middleware de rol. Confirmar autorización de cada recurso del lado servidor; ocultar botones en Angular no basta.
+
+### Patrones / decisiones de arquitectura
+
+El proyecto utiliza la estructura MVC de Laravel: controladores HTTP, modelos Eloquent y rutas como puntos de entrada. Sanctum gestiona tokens personales y middleware aplica autenticación/autorización en el pipeline. Se describen como mecanismos/frameworks realmente usados, no como patrones de diseño propios. No afirmar Repository, Factory o arquitectura de servicios sin señalar clases y pruebas concretas.
+
+Buenas prácticas de cierre: validación con Form Requests o reglas explícitas; contraseñas con hash de Laravel; secretos solo en variables de entorno; logs sin credenciales/tokens; HTTPS en entornos expuestos; controles de autorización por propiedad; y pruebas de entrada inválida, límites de tasa e inventario concurrente.
+
+## 14. Pruebas: resultados y escenarios propuestos
+
+La carpeta `tests/Feature` contiene archivos para autenticación, roles, catálogo, inventario, favoritos, carrito, errores API y medios de producto, además de ejemplos. El artefacto versionado [`docs/testing-sprint-1.xml`](docs/testing-sprint-1.xml) reporta **72 tests, 335 aserciones, 0 errores, 0 fallos y 0 omitidos**, duración aproximada de 31.55 segundos. Este es el resultado registrado para Sprint 1; no equivale a cobertura de código medida ni a pruebas E2E de checkout/MFA/pedidos.
+
+`phpunit.xml` fuerza `DB_CONNECTION=mysql` y `DB_DATABASE=sienna_testing`; `tests/TestCase.php` además rechaza un ambiente/conexión/nombre de base distinto. Antes de reproducir, confirmar que esa base es aislada y que los tests/migraciones no pueden afectar datos ajenos. El README anterior reporta pruebas manuales de health check/CORS y migraciones; se conservan como evidencia histórica, pero no se revalidaron en este corte.
+
+### Casos lógicos propuestos; resultados no ejecutados
+
+| ID | Escenario | Resultado esperado | Estado |
+|---|---|---|---|
+| BACK-01 | Registrar usuario con campos válidos | 201, usuario creado y respuesta sin contraseña/hash | Incluido en reporte Sprint 1; test cubierto |
+| BACK-02 | Registro inválido / contraseña incorrecta / usuario inactivo | 422 o 401 controlado, sin token | Incluido en reporte Sprint 1; tests cubiertos |
+| BACK-03 | Acceso sin token, por rol incorrecto o usuario inactivo | 401/403 sin operación protegida | Incluido en reporte Sprint 1; tests de auth/roles |
+| BACK-04 | Catálogo: filtrar/buscar/paginar y ocultar producto inactivo | Resultados acordes al filtro; 404 para producto no visible | Incluido en reporte Sprint 1; tests cubiertos |
+| BACK-05 | Carrito: agregar/actualizar/eliminar, validar stock y totales | Rechazo de cantidades inválidas/stock insuficiente; totales basados en precio servidor | Incluido en reporte Sprint 1; tests cubiertos |
+| BACK-06 | Favoritos aislados por cliente y sin duplicados | Un cliente no consulta ni elimina favoritos ajenos | Incluido en reporte Sprint 1; tests cubiertos |
+| BACK-07 | Cerrar una sesión con dos tokens activos | Revocar token actual y mantener la segunda sesión | Incluido en reporte Sprint 1; test de tokens |
+| BACK-08 | Checkout/confirmación idempotente y webhook Shopify firmado | Un pedido válido, sin duplicados ni confirmación solo por redirect | No ejecutado; los controladores correspondientes responden 501 |
+| BACK-09 | MFA, recuperación, sesiones remotas y transiciones pickup | Flujos seguros con permisos correctos | No ejecutado; controladores placeholder responden 501 |
+
+No sustituir la columna “Estado” con resultados ficticios. Para resultados posteriores, registrar fecha, persona, versión, BD de pruebas, comando, resultado real y evidencia sanitizada.
+
+## 15. Riesgos, defectos y metodología
+
+| Riesgo | Probabilidad / impacto propuestos | Mitigación | Evidencia de cierre |
+|---|---|---|---|
+| Contrato Angular/API divergente | Alta / Alta | Acordar rutas, payloads, errores y auth; versionar el contrato | Prueba E2E y documento sincronizado |
+| Stock inconsistente durante compras concurrentes | Media / Alta | Transacciones, bloqueo/validación atómica e idempotencia | Tests de concurrencia y rollback |
+| Acceso a datos de otros clientes | Media / Alta | Policies/ownership por recurso y pruebas negativas | Caso cliente A/B aprobado |
+| Cambios de BD incompatibles | Media / Alta | Revisar migración y respaldar antes de despliegue | Estado de migraciones y plan de reversión |
+| MFA/pagos/proveedores no disponibles | Alta / Alta | Marcar bloqueo, no simular integración productiva | Evidencia de sandbox y callback verificable |
+| Credenciales o datos sensibles expuestos | Baja / Alta | `.env` fuera de Git, rotación y logs sanitizados | Revisión de PR y configuración |
+
+La rúbrica solicita revisión de metodología y riesgos por sprint. Los bloques de riesgo son propuestas; completar fechas reales, responsables, tablero, ceremonias, decisiones y riesgo residual únicamente con registros del equipo. No inventar dailies, reviews, aprobaciones o sprints concluidos.
+
+Para PR, usar rama aislada, descripción, requisito/issue, pruebas reales, revisión cruzada, resolución documentada de conflictos y merge acordado. La rama `main` no se considera protegida sin evidencia de Rulesets/Branch protection.
+
+## 16. Despliegue, logging y manual operativo
+
+### Despliegue y operación
+
+No se documenta un despliegue productivo activo. Una publicación futura requiere HTTPS, `APP_DEBUG=false`, permisos mínimos, base de datos no pública, respaldos, gestión de secretos y validación de CORS/CSRF. Usar migraciones revisadas y un plan de rollback; no copiar `.env` a documentación, capturas o artefactos.
+
+El handoff menciona un workflow frontend, pero no se encontró `.github` en la copia local consultada; verificar la rama remota y sus ejecuciones antes de afirmar CI aprobado. Para backend no se reporta aquí una ejecución CI remota.
+
+Logging recomendado: registrar ID de correlación, ruta/código, error interno y eventos de negocio necesarios (cambios de stock/estado), sin registrar tokens, contraseñas, códigos MFA, datos de tarjeta o payloads con información personal. Comprobar rotación, retención y acceso a logs con el responsable del entorno.
+
+### Comprobación local segura
+
+1. Instalar dependencias de acuerdo con `composer.lock`.
+2. Crear `.env` local y usar una base local desechable; nunca reutilizar credenciales de producción.
+3. Revisar `php artisan route:list --path=api` y `php artisan migrate:status`.
+4. Ejecutar migraciones solo después de comprobar el nombre y aislamiento de la BD.
+5. Iniciar Laravel con `php artisan serve` para desarrollo local. La respuesta de health no equivale a compra funcional.
+
+### Manual técnico para el equipo
+
+- **Cliente:** los recorridos de catálogo y carrito demo se consultan en SIENNA_FRONT. La API actual ofrece catálogo, favoritos y carrito autenticado; validar integración por entorno y datos antes de usar como flujo final.
+- **Personal:** no existe operación staff completa en el grupo de rutas revisado; no registrar estados pickup manualmente como si fueran persistentes.
+- **Administrador:** el grupo admin está protegido por rol pero vacío; administrar productos/inventario solo en interfaces demo no cambia la base backend.
+- **QA:** entregar credenciales por canal seguro; usar cuentas y datos ficticios; no publicar usuarios, tokens o capturas con identificadores.
+
+## 17. Trazabilidad con la rúbrica U3
+
+| Criterio | Evidencia/estado en esta documentación |
+|---|---|
+| Implementación backend, API y persistencia | §§11–12: rutas/migraciones presentes y límites descritos |
+| Integración frontend-backend | §12.3: integración E2E pendiente; endpoints de carrito/catálogo sí tienen rutas funcionales |
+| Autenticación, multisesiones y recuperación | §13–14: Sanctum y pruebas de tokens; MFA/recuperación/sesiones API declaradas pero responden 501 |
+| Rutas seguras y buenas prácticas | §13: middleware presente, cobertura por recurso debe validarse |
+| Patrones y arquitectura | §13: MVC de Laravel, Sanctum y middleware; sin atribuir patrones no comprobados |
+| Plan/casos de prueba y defectos | §§8, 14–15: tests existentes; resultados no inventados |
+| CI/CD, despliegue, logging y manual | §16: requisitos y evidencia faltante |
+| Scrum/riesgos por sprint | §15: matriz de riesgo propuesta; ceremonias/fechas requieren evidencia |
+| README y documentación técnica | §§3, 11–17 y referencias cruzadas al frontend |
+
+La rúbrica también evalúa calidad, presentación, redacción, responsabilidad y cumplimiento general. Este documento no asigna calificación ni presenta escenarios planificados como pruebas aprobadas. El cierre académico debe reemplazar los estados pendientes solo con evidencia real del equipo.
+
+**Conclusión de Unidad 3.** El backend ya cuenta con rutas parciales, middleware, migraciones y pruebas definidas en código, un avance sobre la descripción histórica de inicialización. Aun así, el flujo de pedidos pickup, pagos, MFA/recuperación, administración y la integración E2E necesitan implementación o evidencia. Esta lectura complementa el README de Unidad 2 sin borrar sus antecedentes ni confundir código disponible con servicio validado en producción.
