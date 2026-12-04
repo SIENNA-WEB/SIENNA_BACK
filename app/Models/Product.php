@@ -52,4 +52,12 @@ class Product extends Model
     {
         return $this->hasMany(RecentView::class);
     }
+
+    public function outfits()
+    {
+        return $this->belongsToMany(
+            Outfit::class,
+            'outfit_items'
+        )->withTimestamps();
+    }
 }

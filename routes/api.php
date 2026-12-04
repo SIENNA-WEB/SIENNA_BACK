@@ -24,6 +24,7 @@ use App\Http\Controllers\AdminCategoryController;
 use App\Http\Controllers\AdminVariantController;
 use App\Http\Controllers\AdminPaymentController;
 use App\Http\Controllers\AdminProductImageController;
+use App\Http\Controllers\OutfitController;
 
 // Estado de la API.
 Route::get('/health', function () {
@@ -98,6 +99,17 @@ Route::prefix('v1')->group(function () {
 
         // Operaciones del cliente.
         Route::middleware('role:customer')->group(function () {
+
+            // Outfits.
+            Route::get('/me/outfits', [OutfitController::class, 'index']);
+
+            Route::post('/me/outfits', [OutfitController::class, 'store']);
+
+            Route::get('/me/outfits/{id}', [OutfitController::class, 'show'])->whereNumber('id');
+
+            Route::patch('/me/outfits/{id}', [OutfitController::class, 'update'])->whereNumber('id');
+
+            Route::delete('/me/outfits/{id}', [OutfitController::class, 'destroy'])->whereNumber('id');
 
             // Favoritos.
             Route::get('/favorites', [FavoriteController::class, 'index']);
@@ -199,11 +211,11 @@ Route::prefix('v1')->group(function () {
                 Route::get('/', [AdminProductImageController::class, 'index']);
 
                 Route::post('/', [AdminProductImageController::class, 'store']);
-                
+
                 Route::patch('/{imageId}', [AdminProductImageController::class, 'update'])->whereNumber('imageId');
-                
+
                 Route::post('/{imageId}/replace', [AdminProductImageController::class, 'replace'])->whereNumber('imageId');
-                
+
                 Route::delete('/{imageId}', [AdminProductImageController::class, 'destroy'])->whereNumber('imageId');
             });
         });
