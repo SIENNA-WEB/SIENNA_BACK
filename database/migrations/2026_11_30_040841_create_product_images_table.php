@@ -10,9 +10,12 @@ return new class extends Migration
     {
         Schema::create('product_images', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('product_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('variant_id')->nullable()->constrained()->cascadeOnDelete();
+            $table->foreignId('product_id')->constrained('products')->cascadeOnDelete();
+            $table->foreignId('variant_id')->nullable()->constrained('variants')->nullOnDelete();
             $table->string('path', 255);
+            $table->unsignedInteger('sort_order')->default(0);
+            $table->string('alt', 255)->nullable();
+            $table->boolean('is_primary')->default(false);
             $table->timestamps();
         });
     }

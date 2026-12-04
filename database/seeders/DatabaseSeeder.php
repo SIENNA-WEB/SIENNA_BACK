@@ -25,6 +25,8 @@ class DatabaseSeeder extends Seeder
             ProductSeeder::class,
             VariantSeeder::class,
             InventorySeeder::class,
+            DemoCatalogSeeder::class,
+            ProductImageSeeder::class,
         ]);
     }
 }

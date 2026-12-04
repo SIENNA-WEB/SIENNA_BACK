@@ -72,7 +72,7 @@ class ProductController extends Controller
 
         return response()->json([
             'items' => $products->getCollection()
-                ->map(fn ($product) => $this->productData($product)),
+                ->map(fn($product) => $this->productData($product)),
             'meta' => [
                 'current_page' => $products->currentPage(),
                 'last_page' => $products->lastPage(),
@@ -100,7 +100,10 @@ class ProductController extends Controller
 
     private function productData(Product $product): array
     {
+        $primaryImage = $product->images->firstWhere('is_primary', true) ?? $product->images->first();
+
         return [
+            'primary_image' => $primaryImage?->url ?? asset('images/placeholder.svg'),
             'id' => $product->id,
             'name' => $product->name,
             'description' => $product->description,
@@ -111,13 +114,17 @@ class ProductController extends Controller
             'min_price' => $product->variants->min('price'),
             'max_price' => $product->variants->max('price'),
 
-            'images' => $product->images->map(
-                fn ($image) => [
+            'images' => $product->images->map(function ($image) {
+                return [
                     'id' => $image->id,
                     'variant_id' => $image->variant_id,
                     'path' => $image->path,
-                ]
-            ),
+                    'url' => $image->url,
+                    'alt' => $image->alt,
+                    'sort_order' => $image->sort_order,
+                    'is_primary' => $image->is_primary,
+                ];
+            })->values(),
 
             'variants' => $product->variants->map(function ($variant) {
                 $available = $variant->inventory?->available ?? 0;
