@@ -554,6 +554,12 @@ Para PR, usar rama aislada, descripción, requisito/issue, pruebas reales, revis
 
 ## 16. Despliegue, logging y manual operativo
 
+### Inspección inicial del catálogo Shopify
+
+`php artisan shopify:catalog-dry-run` consulta Shopify Admin API, reporta productos, variantes, SKU, opciones, precios, inventario, URLs de imágenes y diferencias con el contrato actual del Front. No crea ni modifica datos del catálogo, y no descarga imágenes; consulta los SKU locales para reportar coincidencias. Ejecutarlo en el Droplet con la configuración de Shopify ya cacheada; no compartir ni mostrar valores de `.env`.
+
+El Front actual exige SKU `SIENNA-<id>-V<n>`, categoría Mujer/Hombre/Infantil y tags `subcategoria:*` reconocidos, además del marcador interno `catalogo-sienna-v62`. El dry-run señala esas diferencias; no importes hasta revisar el reporte y acordar el mapeo.
+
 ### Despliegue y operación
 
 No se documenta un despliegue productivo activo. Una publicación futura requiere HTTPS, `APP_DEBUG=false`, permisos mínimos, base de datos no pública, respaldos, gestión de secretos y validación de CORS/CSRF. Usar migraciones revisadas y un plan de rollback; no copiar `.env` a documentación, capturas o artefactos.
