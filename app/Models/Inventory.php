@@ -30,4 +30,9 @@ class Inventory extends Model
         return $this->belongsTo(Variant::class);
     }
 
+    public function getAvailableAttribute(): int
+    {
+        return max(0, $this->stock - $this->reserved);
+    }
+
 }
