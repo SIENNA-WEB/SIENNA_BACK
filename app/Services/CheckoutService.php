@@ -90,7 +90,15 @@ class CheckoutService
                 && $order->checkout_expires_at
                 && $order->checkout_expires_at->isFuture()
             ) {
-                return $this->checkoutData($order);
+                if ($this->checkoutUrlIsUsable($order->checkout_url)) {
+                    return $this->checkoutData($order);
+                }
+
+                $order->update([
+                    'shopify_cart_gid' => null,
+                    'checkout_url' => null,
+                    'checkout_expires_at' => null,
+                ]);
             }
 
             $query = <<<'GRAPHQL'
@@ -205,10 +213,9 @@ class CheckoutService
             $url = $cart['checkoutUrl'];
 
             abort_if(
-                !filter_var($url, FILTER_VALIDATE_URL)
-                || parse_url($url, PHP_URL_SCHEME) !== 'https',
+                !$this->checkoutUrlIsUsable($url),
                 502,
-                'URL de checkout inválida.'
+                'Shopify devolvió la portada de la tienda en lugar del checkout.'
             );
 
             abort_if($attempt->expires_at->isPast(), 409);
@@ -226,6 +233,20 @@ class CheckoutService
     private function cents($amount): int
     {
         return (int) round((float) $amount * 100);
+    }
+
+    private function checkoutUrlIsUsable(mixed $url): bool
+    {
+        if (!is_string($url) || !filter_var($url, FILTER_VALIDATE_URL)) {
+            return false;
+        }
+
+        $parts = parse_url($url);
+
+        return is_array($parts)
+            && strtolower($parts['scheme'] ?? '') === 'https'
+            && !empty($parts['host'])
+            && trim($parts['path'] ?? '', '/') !== '';
     }
 
     private function checkoutData(Order $order): array
