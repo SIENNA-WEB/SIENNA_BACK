@@ -18,3 +18,5 @@ Artisan::command('reservations:expire', function () {
 })->purpose('Liberar reservas de inventario expiradas');
 
 Schedule::command('reservations:expire')->everyMinute()->withoutOverlapping();
+
+Schedule::command('shopify:process-webhooks')->everyMinute()->withoutOverlapping();
