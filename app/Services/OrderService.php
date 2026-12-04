@@ -42,7 +42,7 @@ class OrderService
             }
 
             $variants = $cart->variants()
-                ->with('product')
+                ->with('product.category')
                 ->orderBy('variants.id')
                 ->get();
 
@@ -72,9 +72,12 @@ class OrderService
                 )->lockForUpdate()->first();
 
                 abort_if(
-                    !$inventory || $inventory->available < $quantity,
+                    !$variant->active
+                        || !$variant->product->active
+                        || !$variant->product->category->active
+                        || $quantity <= 0,
                     409,
-                    'Stock insuficiente.'
+                    'Producto no disponible.'
                 );
 
                 $unitPriceCents = (int) round(
