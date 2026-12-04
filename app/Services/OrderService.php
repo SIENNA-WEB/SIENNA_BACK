@@ -22,6 +22,25 @@ class OrderService
 
             abort_if(!$cart, 409, 'El carrito está vacío.');
 
+            // Reutilizar el pedido pendiente vigente.
+            $existing = Order::where('user_id', $user->id)
+                ->where('status', Order::PENDING_PAYMENT)
+                ->whereHas('purchaseAttempt', function ($query) {
+                    $query->where('expires_at', '>', now())
+                        ->whereHas('reservations', function ($query) {
+                            $query->where('status', 'active');
+                        });
+                })
+                ->latest('id')
+                ->first();
+
+            if ($existing) {
+                return $existing->load([
+                    'variants.product',
+                    'purchaseAttempt',
+                ]);
+            }
+
             $variants = $cart->variants()
                 ->with('product')
                 ->orderBy('variants.id')
@@ -35,6 +54,7 @@ class OrderService
 
             $totalCents = 0;
             $items = [];
+            $inventories = [];
 
             foreach ($variants as $variant) {
 
@@ -70,13 +90,17 @@ class OrderService
                     'unit_price' => $unitPriceCents / 100,
                     'subtotal' => $subtotalCents / 100,
                 ];
+
+                $inventories[$variant->id] = $inventory;
             }
+
+            $expiresAt = now()->addMinutes(30);
 
             $attempt = PurchaseAttempt::create([
                 'user_id' => $user->id,
                 'status' => Order::PENDING_PAYMENT,
                 'amount' => $totalCents / 100,
-                'expires_at' => now()->addMinutes(30),
+                'expires_at' => $expiresAt,
                 'idempotency_key' => (string) Str::uuid(),
             ]);
 
@@ -91,6 +115,22 @@ class OrderService
 
             $order->variants()->attach($items);
 
+            foreach ($items as $variantId => $item) {
+
+                $attempt->reservations()->create([
+                    'variant_id' => $variantId,
+                    'quantity' => $item['quantity'],
+                    'unit_price' => $item['unit_price'],
+                    'status' => 'active',
+                    'expires_at' => $expiresAt,
+                ]);
+
+                $inventories[$variantId]->increment(
+                    'reserved',
+                    $item['quantity']
+                );
+            }
+
             $order->statusHistories()->create([
                 'user_id' => $user->id,
                 'status' => Order::PENDING_PAYMENT,
@@ -102,6 +142,7 @@ class OrderService
                 'variants.product',
                 'purchaseAttempt',
             ]);
-        });
+
+        }, 3);
     }
 }
