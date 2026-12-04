@@ -167,7 +167,7 @@ class ShopifyCatalogDryRun extends Command
                 $result['variant_count'],
                 $result['image_count'],
                 $result['front_sku_compatible'] ? 'Sí' : 'No',
-                $result['front_category_compatible'] ? 'Sí' : 'No',
+                $result['front_category'],
                 implode(', ', $result['front_subcategories']) ?: '(ninguna)',
                 $result['front_marker_present'] ? 'Sí' : 'No',
                 count($result['issues']),
@@ -202,6 +202,14 @@ class ShopifyCatalogDryRun extends Command
             $result = $report->inspect($product, $duplicateSkus);
             $this->newLine();
             $this->line("Shopify ID: {$result['shopify_id']} — {$result['title']}");
+            $this->line(sprintf(
+                '  Mapeo Front: %s / %s (origen subcategoría: %s)',
+                $result['front_category'],
+                implode(', ', $result['front_subcategories']) ?: '(ninguna)',
+                $result['front_subcategory_source'] !== ''
+                    ? $result['front_subcategory_source']
+                    : 'no detectada'
+            ));
 
             foreach ($result['variants'] as $variant) {
                 $this->line(sprintf(

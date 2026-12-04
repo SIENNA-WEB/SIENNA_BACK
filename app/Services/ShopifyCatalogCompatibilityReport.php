@@ -8,7 +8,11 @@ class ShopifyCatalogCompatibilityReport
 
     private const COLOR_OPTIONS = ['color', 'colour', 'color principal'];
 
-    private const FRONT_CATEGORIES = ['Mujer', 'Hombre', 'Infantil'];
+    private const FRONT_CATEGORIES = [
+        'mujer' => 'Mujer',
+        'hombre' => 'Hombre',
+        'infantil' => 'Infantil',
+    ];
 
     private const FRONT_SUBCATEGORIES = [
         'Mujer' => [
@@ -61,10 +65,6 @@ class ShopifyCatalogCompatibilityReport
             $issues[] = 'Marca vacía o supera 50 caracteres.';
         }
 
-        if ($productType === '') {
-            $issues[] = 'Shopify no informa productType para la categoría.';
-        }
-
         if ($status !== 'ACTIVE') {
             $issues[] = "Estado Shopify {$status}; solo se importa ACTIVE.";
         }
@@ -97,30 +97,66 @@ class ShopifyCatalogCompatibilityReport
             $issues[] = 'Producto sin imágenes.';
         }
 
-        $subcategoryTags = [];
-        foreach ($tags as $tag) {
-            if (preg_match('/^subcategoria:(.+)$/i', trim($tag), $matches)) {
-                $subcategoryTags[] = strtolower(trim($matches[1]));
+        $normalizedTags = array_values(array_unique(array_map(
+            fn (string $tag) => strtolower(trim($tag)),
+            $tags
+        )));
+        $genderTags = array_values(array_intersect(
+            $normalizedTags,
+            array_keys(self::FRONT_CATEGORIES)
+        ));
+        $frontCategory = count($genderTags) === 1
+            ? self::FRONT_CATEGORIES[$genderTags[0]]
+            : null;
+        $frontCategoryCompatible = $frontCategory !== null;
+
+        if (!$frontCategoryCompatible) {
+            $issues[] = 'Falta un único tag de categoría: mujer, hombre o infantil.';
+        }
+
+        $allowedSubcategories = $frontCategory !== null
+            ? self::FRONT_SUBCATEGORIES[$frontCategory]
+            : [];
+        $explicitSubcategoryTags = [];
+        $plainSubcategoryTags = [];
+
+        foreach ($normalizedTags as $tag) {
+            if (preg_match('/^subcategoria:(.+)$/', $tag, $matches)) {
+                $explicitSubcategoryTags[] = $matches[1];
+            } elseif (in_array($tag, $allowedSubcategories, true)) {
+                $plainSubcategoryTags[] = $tag;
             }
         }
 
-        $validSubcategoryTags = array_values(array_intersect(
-            $subcategoryTags,
-            self::FRONT_SUBCATEGORIES[$productType] ?? []
-        ));
+        $validSubcategoryTags = array_values(array_unique(array_merge(
+            array_intersect($explicitSubcategoryTags, $allowedSubcategories),
+            array_intersect($plainSubcategoryTags, $allowedSubcategories)
+        )));
+        $subcategorySource = $validSubcategoryTags !== []
+            ? 'tags'
+            : '';
+        $normalizedProductType = strtolower($productType);
 
-        if ($validSubcategoryTags === []) {
-            $issues[] = 'Falta una etiqueta subcategoria:* reconocida por el Front.';
+        if (
+            $validSubcategoryTags === [] &&
+            in_array($normalizedProductType, $allowedSubcategories, true)
+        ) {
+            $validSubcategoryTags = [$normalizedProductType];
+            $subcategorySource = 'productType';
         }
 
-        $frontCategoryCompatible = in_array(
-            $productType,
-            self::FRONT_CATEGORIES,
-            true
-        );
+        if ($validSubcategoryTags === []) {
+            $issues[] = 'No se encontró una subcategoría reconocida para la categoría del producto.';
+        } elseif (count($validSubcategoryTags) > 1) {
+            $issues[] = 'Shopify indica más de una subcategoría compatible.';
+        }
 
-        if (!$frontCategoryCompatible) {
-            $issues[] = 'productType no coincide con las categorías Mujer/Hombre/Infantil del Front.';
+        if (
+            $validSubcategoryTags !== [] &&
+            in_array($normalizedProductType, $allowedSubcategories, true) &&
+            !in_array($normalizedProductType, $validSubcategoryTags, true)
+        ) {
+            $issues[] = 'productType y los tags indican subcategorías diferentes.';
         }
 
         $skuBaseId = null;
@@ -235,8 +271,10 @@ class ShopifyCatalogCompatibilityReport
             'image_count' => count($images),
             'front_sku_compatible' => $frontSkuCompatible,
             'front_sku_base_id' => $skuBaseId,
+            'front_category' => $frontCategory ?? '(sin categoría)',
             'front_category_compatible' => $frontCategoryCompatible,
             'front_subcategories' => $validSubcategoryTags,
+            'front_subcategory_source' => $subcategorySource,
             'front_marker_present' => $internalMarkerPresent,
             'variants' => $variantReports,
             'images' => $imageReports,

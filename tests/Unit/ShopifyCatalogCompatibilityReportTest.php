@@ -9,9 +9,9 @@ function shopifyCatalogProductFixture(array $overrides = []): array
         'title' => 'Vestido midi',
         'descriptionHtml' => '<p>Vestido de prueba</p>',
         'vendor' => 'Sienna',
-        'productType' => 'Mujer',
+        'productType' => 'vestidos',
         'status' => 'ACTIVE',
-        'tags' => ['catalogo-sienna-v62', 'subcategoria:vestidos'],
+        'tags' => ['catalogo-sienna-v62', 'mujer', 'vestidos'],
         'variants' => [
             'nodes' => [
                 [
@@ -40,7 +40,9 @@ it('reports a Shopify product compatible with the current front contract', funct
 
     expect($result['front_sku_compatible'])->toBeTrue()
         ->and($result['front_category_compatible'])->toBeTrue()
+        ->and($result['front_category'])->toBe('Mujer')
         ->and($result['front_subcategories'])->toBe(['vestidos'])
+        ->and($result['front_subcategory_source'])->toBe('tags')
         ->and($result['front_marker_present'])->toBeTrue()
         ->and($result['variants'][0]['size'])->toBe('CH')
         ->and($result['variants'][0]['color'])->toBe('Beige')
@@ -73,6 +75,7 @@ it('reports incompatible category, subcategory, duplicate SKU and invalid varian
 
     expect($result['front_sku_compatible'])->toBeFalse()
         ->and($result['front_category_compatible'])->toBeFalse()
+        ->and($result['front_category'])->toBe('(sin categoría)')
         ->and($result['front_subcategories'])->toBe([])
         ->and($result['variants'][0]['issues'])->toContain(
             'SKU duplicado en Shopify.',

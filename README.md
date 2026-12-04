@@ -558,7 +558,7 @@ Para PR, usar rama aislada, descripción, requisito/issue, pruebas reales, revis
 
 `php artisan shopify:catalog-dry-run` consulta Shopify Admin API, reporta productos, variantes, SKU, opciones, precios, inventario, URLs de imágenes y diferencias con el contrato actual del Front. No crea ni modifica datos del catálogo, y no descarga imágenes; consulta los SKU locales para reportar coincidencias. Ejecutarlo en el Droplet con la configuración de Shopify ya cacheada; no compartir ni mostrar valores de `.env`.
 
-El Front actual exige SKU `SIENNA-<id>-V<n>`, categoría Mujer/Hombre/Infantil y tags `subcategoria:*` reconocidos, además del marcador interno `catalogo-sienna-v62`. El dry-run señala esas diferencias; no importes hasta revisar el reporte y acordar el mapeo.
+El Front actual exige SKU `SIENNA-<id>-V<n>`, una categoría Mujer/Hombre/Infantil, un tag `subcategoria:*` reconocido y el marcador interno `catalogo-sienna-v62`. El CSV actual ya aporta categoría y subcategoría como tags simples (por ejemplo, `mujer`, `vestidos`) y `productType` representa la subcategoría; el importador debe normalizar esos valores al formato local. El dry-run valida ese mapeo sin modificar Shopify.
 
 ### Despliegue y operación
 
