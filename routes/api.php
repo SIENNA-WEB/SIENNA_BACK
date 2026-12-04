@@ -23,6 +23,7 @@ use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AdminCategoryController;
 use App\Http\Controllers\AdminVariantController;
 use App\Http\Controllers\AdminPaymentController;
+use App\Http\Controllers\AdminProductImageController;
 
 // Estado de la API.
 Route::get('/health', function () {
@@ -104,7 +105,7 @@ Route::prefix('v1')->group(function () {
             Route::post('/favorites', [FavoriteController::class, 'store']);
 
             Route::delete('/favorites/{id}', [FavoriteController::class, 'destroy'])->whereNumber('id');
-            
+
             // Preferencias
             Route::get('/me/preferences', [PreferenceController::class, 'show']);
 
@@ -191,8 +192,20 @@ Route::prefix('v1')->group(function () {
             Route::patch('/users/{id}/status', [AdminUserController::class, 'updateStatus'])->whereNumber('id');
 
             Route::get('/payments', [AdminPaymentController::class, 'index']);
-            
+
             Route::get('/payments/{id}', [AdminPaymentController::class, 'show'])->whereNumber('id');
+
+            Route::prefix('products/{productId}/images')->whereNumber('productId')->group(function () {
+                Route::get('/', [AdminProductImageController::class, 'index']);
+
+                Route::post('/', [AdminProductImageController::class, 'store']);
+                
+                Route::patch('/{imageId}', [AdminProductImageController::class, 'update'])->whereNumber('imageId');
+                
+                Route::post('/{imageId}/replace', [AdminProductImageController::class, 'replace'])->whereNumber('imageId');
+                
+                Route::delete('/{imageId}', [AdminProductImageController::class, 'destroy'])->whereNumber('imageId');
+            });
         });
     });
 });
