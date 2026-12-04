@@ -2,10 +2,12 @@
 
 **Universidad Tecnológica de Torreón** · Formulación de Proyectos de Tecnología · Equipo 3 · Unidad 2  
 **Responsables:** Natalia Anile Díaz Alvarado y Juan Miguel Hinojos Gutiérrez (Mike)  
-**Actualizado:** 26 de octubre de 2026  
+**Actualizado:** 04 de Diciembre de 2026  
 **Repositorio backend:** [SIENNA_BACK](https://github.com/SIENNA-WEB/SIENNA_BACK) · **Frontend/documentación principal:** [SIENNA_FRONT](https://github.com/SIENNA-WEB/SIENNA_FRONT).
 
-> Este README conserva la documentación de Unidades 1 y 2 y añade una actualización de Unidad 3. La copia local actual contiene una API Laravel parcial, middleware de autenticación/roles, migraciones de dominio y pruebas Pest. Esto no equivale a integración E2E, cobertura completa, puesta en producción ni cumplimiento total del MVP. El frontend y la documentación académica ampliada están en [SIENNA_FRONT](https://github.com/SIENNA-WEB/SIENNA_FRONT).
+> Este README conserva la documentación académica de las Unidades 1 y 2 e incorpora los avances técnicos de la Unidad 3. El backend dispone de autenticación, autorización por roles, catálogo, inventario, favoritos, carrito, preferencias, outfits, pedidos, reservas e integración con Shopify. Algunas funcionalidades todavía requieren pruebas de integración, validación de proveedores externos y despliegue en staging.
+>
+> Para consultar la instalación, configuración, endpoints y operación actual del backend, revisar el [Manual técnico del backend](docs/backend-guide.md).
 
 ## Índice
 
@@ -39,7 +41,7 @@ SiennaWork es una plataforma web diseñada para que una tienda de ropa publique 
 - **Personal de tienda:** consulta y preparación de pedidos, confirmación de listo/entrega, actualización de existencias **cuando el rol lo permita**.
 - **Administrador:** productos, variantes, inventario, pedidos, usuarios/roles y **consulta de pagos**.
 - **Exclusiones:** envío a domicilio, operación multisucursal y motor avanzado de machine learning.
-- **Servicio de pagos:** proveedor no seleccionado; sin integración verificada.
+- **Servicio de pagos:** Shopify, mediante checkout externo y confirmación de pagos por webhooks. Las pruebas integrales permanecen pendientes.
 
 La Unidad 2 pide prototipos, maquetado, documentación integrada, justificación y flujo Git, repositorios con evidencias, arquitectura, casos de uso UML, DER y diccionario. El backend aporta el **diseño técnico y la base inicial**; la maquetación real se documenta en [SIENNA_FRONT](https://github.com/SIENNA-WEB/SIENNA_FRONT), donde constan el responsive, las capturas y cuatro PR integrados.
 
@@ -59,13 +61,13 @@ La tabla presenta las responsabilidades de **Natalia y Mike** en la etapa actual
 | Elemento | Tecnología declarada | Estado y alcance real |
 |---|---|---|
 | Framework API | Laravel 13 | Requisito `^13.17` en `composer.json`; el README histórico reporta 13.44.1 localmente. |
-| Lenguaje | PHP 8.4 en el README inicial | Versión 8.4.27 utilizada en el entorno de desarrollo. |
+| Lenguaje | PHP 8.4 en el README inicial | Versión 8.4.27 utilizado durante el desarrollo. |
 | Dependencias | Composer | Dependencias instaladas. |
-| Base de datos | MySQL | Existen migraciones para tablas base y dominios del proyecto; ejecución/estado deben comprobarse en una base aislada. |
-| Autenticación | Laravel Sanctum `^4.0` | Rutas de registro, login, perfil y logout presentes; MFA y recuperación no aparecen completos en el contrato actual. |
-| API | Laravel Routes / Controllers | Catálogo, disponibilidad, favoritos y carrito tienen rutas declaradas; los grupos de staff/admin están vacíos. |
-| Cliente HTTP | Angular 22 en repositorio separado | Hay adaptador/proxy preparados; no se presenta una prueba E2E actual como evidencia de integración completa. |
-| Pagos | Pasarela externa por seleccionar | No existe integración real verificada. |
+| Base de datos | MySQL | 	Migraciones, modelos y seeders implementados. |
+| Autenticación | Laravel Sanctum `^4.0` | Autenticación, roles, sesiones, recuperación por correo y MFA. |
+| API | Laravel Routes / Controllers | 74 rutas registradas al 4 de diciembre de 2026. |
+| Cliente HTTP | Angular 22 en repositorio separado | Frontend independiente, integración parcial. |
+| Pagos | Shopify | Checkout, recepción de webhooks y procesamiento implementados; validación integral pendiente. |
 
 La presencia de clases, rutas o migraciones acredita artefactos de código, no operación en servidor. La disponibilidad de endpoints, persistencia, controles de acceso, compra completa y pruebas funcionales se limita a lo que se describe y evidencia en los apartados de Unidad 3.
 
