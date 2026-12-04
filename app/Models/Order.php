@@ -24,6 +24,7 @@ class Order extends Model
         'shopify_cart_gid',
         'checkout_url',
         'checkout_expires_at',
+        'shopify_order_id',
     ];
 
     protected $hidden = [
