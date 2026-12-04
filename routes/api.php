@@ -19,6 +19,7 @@ use App\Http\Controllers\StaffOrderController;
 use App\Http\Controllers\AdminProductController;
 use App\Http\Controllers\AdminInventoryController;
 use App\Http\Controllers\PreferenceController;
+use App\Http\Controllers\AdminUserController;
 
 // Estado de la API.
 Route::get('/health', function () {
@@ -146,6 +147,19 @@ Route::prefix('v1')->group(function () {
             Route::patch('/products/{id}', [AdminProductController::class, 'update'])->whereNumber('id');
 
             Route::patch('/inventory/{variantId}', [AdminInventoryController::class, 'update'])->whereNumber('variantId');
+
+            // Administración de usuarios.
+            Route::get('/users', [AdminUserController::class, 'index']);
+            
+            Route::get('/users/{id}', [AdminUserController::class, 'show'])->whereNumber('id');
+            
+            Route::post('/users', [AdminUserController::class, 'store']);
+            
+            Route::patch('/users/{id}', [AdminUserController::class, 'update'])->whereNumber('id');
+            
+            Route::patch('/users/{id}/role', [AdminUserController::class, 'updateRole'])->whereNumber('id');
+            
+            Route::patch('/users/{id}/status', [AdminUserController::class, 'updateStatus'])->whereNumber('id');
         });
     });
 });
