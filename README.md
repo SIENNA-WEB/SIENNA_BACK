@@ -560,6 +560,12 @@ Para PR, usar rama aislada, descripción, requisito/issue, pruebas reales, revis
 
 El Front actual exige SKU `SIENNA-<id>-V<n>`, una categoría Mujer/Hombre/Infantil, un tag `subcategoria:*` reconocido y el marcador interno `catalogo-sienna-v62`. El CSV actual ya aporta categoría y subcategoría como tags simples (por ejemplo, `mujer`, `vestidos`) y `productType` representa la subcategoría; el importador debe normalizar esos valores al formato local. El dry-run valida ese mapeo sin modificar Shopify.
 
+### Importar el catálogo Shopify
+
+`php artisan shopify:import-catalog` es de solo lectura por defecto: muestra productos nuevos, ya importados y bloqueados; no descarga imágenes ni escribe en la base. Antes de importar, respalda la base y revisa que el reporte no tenga observaciones. El comando requiere las columnas `shopify_variant_gid` y `shopify_product_gid`; si aún falta alguna, aplica la migración correspondiente después del respaldo. Luego ejecuta `php artisan shopify:import-catalog --apply` en un entorno revisado y confirma la operación cuando el comando lo solicite.
+
+La importación conserva el producto, variantes, SKU/GID, etiquetas normalizadas e inventario Shopify inicial (`reserved = 0`); descarga imágenes solo desde `cdn.shopify.com` al disco público, con límites de formato, tamaño y dimensiones. Cada producto se importa dentro de una transacción; no elimina ni desactiva productos ausentes de Shopify. Si un producto falla, los anteriores pueden haber quedado importados, y volver a ejecutar el comando los omite mediante el GID único. No ejecutes `--apply` en producción sin revisar el dry-run y respaldar la base.
+
 ### Despliegue y operación
 
 No se documenta un despliegue productivo activo. Una publicación futura requiere HTTPS, `APP_DEBUG=false`, permisos mínimos, base de datos no pública, respaldos, gestión de secretos y validación de CORS/CSRF. Usar migraciones revisadas y un plan de rollback; no copiar `.env` a documentación, capturas o artefactos.

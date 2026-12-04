@@ -83,6 +83,22 @@ it('reports incompatible category, subcategory, duplicate SKU and invalid varian
             'La talla supera el máximo local de 3 caracteres.',
             'El color supera el máximo local de 30 caracteres.',
             'Precio no cabe en el campo local decimal(10,2).',
-            'Inventario Shopify ausente o negativo; requiere revisión.'
+            'Inventario Shopify ausente o fuera del rango local; requiere revisión.'
         );
+});
+
+it('blocks tags longer than the local database limit', function () {
+    $result = (new ShopifyCatalogCompatibilityReport())
+        ->inspect(shopifyCatalogProductFixture([
+            'tags' => [
+                'catalogo-sienna-v62',
+                'mujer',
+                'vestidos',
+                str_repeat('x', 51),
+            ],
+        ]));
+
+    expect($result['issues'])->toContain(
+        'Un tag supera el máximo local de 50 caracteres.'
+    );
 });

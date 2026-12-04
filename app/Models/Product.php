@@ -13,6 +13,7 @@ class Product extends Model
         'description',
         'brand',
         'active',
+        'shopify_product_gid',
     ];
 
     protected function casts(): array

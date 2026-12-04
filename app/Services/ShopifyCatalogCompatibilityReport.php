@@ -57,6 +57,10 @@ class ShopifyCatalogCompatibilityReport
         $variants = $product['variants']['nodes'] ?? [];
         $images = $product['images']['nodes'] ?? [];
 
+        if (!preg_match('#^gid://shopify/Product/\d+$#', (string) ($product['id'] ?? ''))) {
+            $issues[] = 'GID de producto Shopify inválido.';
+        }
+
         if ($title === '' || mb_strlen($title) > 150) {
             $issues[] = 'Título vacío o supera 150 caracteres.';
         }
@@ -67,6 +71,13 @@ class ShopifyCatalogCompatibilityReport
 
         if ($status !== 'ACTIVE') {
             $issues[] = "Estado Shopify {$status}; solo se importa ACTIVE.";
+        }
+
+        foreach ($tags as $tag) {
+            if (mb_strlen(trim($tag)) > 50) {
+                $issues[] = 'Un tag supera el máximo local de 50 caracteres.';
+                break;
+            }
         }
 
         $description = trim(strip_tags(
@@ -161,11 +172,13 @@ class ShopifyCatalogCompatibilityReport
 
         $skuBaseId = null;
         $skuSuffixes = [];
+        $variantGids = [];
         $frontSkuCompatible = count($variants) > 0;
         $variantReports = [];
 
         foreach ($variants as $variant) {
             $variantIssues = [];
+            $variantGid = trim((string) ($variant['id'] ?? ''));
             $sku = trim((string) ($variant['sku'] ?? ''));
             $price = $variant['price'] ?? null;
             $stock = $variant['inventoryQuantity'] ?? null;
@@ -186,6 +199,14 @@ class ShopifyCatalogCompatibilityReport
 
             $size = $this->optionValue($optionsByName, self::SIZE_OPTIONS);
             $color = $this->optionValue($optionsByName, self::COLOR_OPTIONS);
+
+            if (!preg_match('#^gid://shopify/ProductVariant/\d+$#', $variantGid)) {
+                $variantIssues[] = 'GID de variante Shopify inválido.';
+            } elseif (isset($variantGids[$variantGid])) {
+                $variantIssues[] = 'GID de variante duplicado en Shopify.';
+            } else {
+                $variantGids[$variantGid] = true;
+            }
 
             if ($sku === '' || mb_strlen($sku) > 50) {
                 $variantIssues[] = 'SKU vacío o supera 50 caracteres.';
@@ -226,12 +247,12 @@ class ShopifyCatalogCompatibilityReport
                 $variantIssues[] = 'El color supera el máximo local de 30 caracteres.';
             }
 
-            if (!is_numeric($price) || (float) $price < 0 || (float) $price > 99999999.99) {
-                $variantIssues[] = 'Precio no cabe en el campo local decimal(10,2).';
+            if (!is_numeric($price) || (float) $price <= 0 || (float) $price > 99999999.99) {
+                $variantIssues[] = 'Precio no es positivo o no cabe en el campo local decimal(10,2).';
             }
 
-            if (!is_int($stock) || $stock < 0) {
-                $variantIssues[] = 'Inventario Shopify ausente o negativo; requiere revisión.';
+            if (!is_int($stock) || $stock < 0 || $stock > 2147483647) {
+                $variantIssues[] = 'Inventario Shopify ausente o fuera del rango local; requiere revisión.';
             }
 
             if ($variantIssues !== []) {
