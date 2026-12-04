@@ -22,6 +22,7 @@ use App\Http\Controllers\PreferenceController;
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AdminCategoryController;
 use App\Http\Controllers\AdminVariantController;
+use App\Http\Controllers\AdminPaymentController;
 
 // Estado de la API.
 Route::get('/health', function () {
@@ -179,17 +180,17 @@ Route::prefix('v1')->group(function () {
 
             Route::post('/users', [AdminUserController::class, 'store']);
 
-            Route::get('/users/{id}', [AdminUserController::class, 'show'])
-                ->whereNumber('id');
+            Route::get('/users/{id}', [AdminUserController::class, 'show'])->whereNumber('id');
 
-            Route::patch('/users/{id}', [AdminUserController::class, 'update'])
-                ->whereNumber('id');
+            Route::patch('/users/{id}', [AdminUserController::class, 'update'])->whereNumber('id');
 
-            Route::patch('/users/{id}/role', [AdminUserController::class, 'updateRole'])
-                ->whereNumber('id');
+            Route::patch('/users/{id}/role', [AdminUserController::class, 'updateRole'])->whereNumber('id');
 
-            Route::patch('/users/{id}/status', [AdminUserController::class, 'updateStatus'])
-                ->whereNumber('id');
+            Route::patch('/users/{id}/status', [AdminUserController::class, 'updateStatus'])->whereNumber('id');
+
+            Route::get('/payments', [AdminPaymentController::class, 'index']);
+            
+            Route::get('/payments/{id}', [AdminPaymentController::class, 'show'])->whereNumber('id');
         });
     });
 });
