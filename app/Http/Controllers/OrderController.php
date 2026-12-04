@@ -17,7 +17,7 @@ class OrderController extends Controller
 
         return response()->json(
             $this->orderData($order),
-            201
+            $order->wasRecentlyCreated ? 201 : 200
         );
     }
 
