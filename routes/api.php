@@ -18,6 +18,7 @@ use App\Http\Controllers\ShopifyWebhookController;
 use App\Http\Controllers\StaffOrderController;
 use App\Http\Controllers\AdminProductController;
 use App\Http\Controllers\AdminInventoryController;
+use App\Http\Controllers\PreferenceController;
 
 // Estado de la API.
 Route::get('/health', function () {
@@ -79,11 +80,9 @@ Route::prefix('v1')->group(function () {
 
     Route::get('/products', [ProductController::class, 'index']);
 
-    Route::get('/products/{id}', [ProductController::class, 'show'])
-        ->whereNumber('id');
+    Route::get('/products/{id}', [ProductController::class, 'show'])->whereNumber('id');
 
-    Route::get('/variants/{id}/availability', [InventoryController::class, 'availability'])
-        ->whereNumber('id');
+    Route::get('/variants/{id}/availability', [InventoryController::class, 'availability'])->whereNumber('id');
 
     // Operaciones autenticadas.
     Route::middleware(['auth:sanctum', 'active'])->group(function () {
@@ -98,19 +97,21 @@ Route::prefix('v1')->group(function () {
 
             Route::post('/favorites', [FavoriteController::class, 'store']);
 
-            Route::delete('/favorites/{id}', [FavoriteController::class, 'destroy'])
-                ->whereNumber('id');
+            Route::delete('/favorites/{id}', [FavoriteController::class, 'destroy'])->whereNumber('id');
+            
+            // Preferencias
+            Route::get('/me/preferences', [PreferenceController::class, 'show']);
+
+            Route::put('/me/preferences', [PreferenceController::class, 'update']);
 
             // Carrito.
             Route::get('/cart', [CartController::class, 'index']);
 
             Route::post('/cart/items', [CartController::class, 'store']);
 
-            Route::patch('/cart/items/{id}', [CartController::class, 'update'])
-                ->whereNumber('id');
+            Route::patch('/cart/items/{id}', [CartController::class, 'update'])->whereNumber('id');
 
-            Route::delete('/cart/items/{id}', [CartController::class, 'destroy'])
-                ->whereNumber('id');
+            Route::delete('/cart/items/{id}', [CartController::class, 'destroy'])->whereNumber('id');
 
             // Pedidos y checkout.
             Route::post('/orders/prepare', [OrderController::class, 'prepare']);
@@ -122,8 +123,7 @@ Route::prefix('v1')->group(function () {
             // Historial de pedidos.
             Route::get('/my/orders', [OrderController::class, 'index']);
 
-            Route::get('/my/orders/{id}', [OrderController::class, 'show'])
-                ->whereNumber('id');
+            Route::get('/my/orders/{id}', [OrderController::class, 'show'])->whereNumber('id');
         });
 
         // Personal de tienda.
@@ -131,11 +131,9 @@ Route::prefix('v1')->group(function () {
 
             Route::get('/orders', [StaffOrderController::class, 'index']);
 
-            Route::patch('/orders/{id}/ready', [StaffOrderController::class, 'ready'])
-                ->whereNumber('id');
+            Route::patch('/orders/{id}/ready', [StaffOrderController::class, 'ready'])->whereNumber('id');
 
-            Route::patch('/orders/{id}/delivered', [StaffOrderController::class, 'delivered'])
-                ->whereNumber('id');
+            Route::patch('/orders/{id}/delivered', [StaffOrderController::class, 'delivered'])->whereNumber('id');
         });
 
         // Administración.
@@ -145,11 +143,9 @@ Route::prefix('v1')->group(function () {
 
             Route::post('/products', [AdminProductController::class, 'store']);
 
-            Route::patch('/products/{id}', [AdminProductController::class, 'update'])
-                ->whereNumber('id');
+            Route::patch('/products/{id}', [AdminProductController::class, 'update'])->whereNumber('id');
 
-            Route::patch('/inventory/{variantId}', [AdminInventoryController::class, 'update'])
-                ->whereNumber('variantId');
+            Route::patch('/inventory/{variantId}', [AdminInventoryController::class, 'update'])->whereNumber('variantId');
         });
     });
 });
