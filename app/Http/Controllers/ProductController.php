@@ -12,11 +12,13 @@ class ProductController extends Controller
         $filters = $request->validated();
 
         $variantFilter = function ($query) use ($filters) {
-            if (isset($filters['size'])) {
+            $query->where('active', true);
+
+            if (!empty($filters['size'])) {
                 $query->where('size', $filters['size']);
             }
 
-            if (isset($filters['color'])) {
+            if (!empty($filters['color'])) {
                 $query->where('color', $filters['color']);
             }
 
@@ -31,6 +33,9 @@ class ProductController extends Controller
 
         $query = Product::query()
             ->where('active', true)
+            ->whereHas('category', function ($query) {
+                $query->where('active', true);
+            })
             ->whereHas('variants', $variantFilter)
             ->with([
                 'category',
@@ -42,14 +47,10 @@ class ProductController extends Controller
                 },
             ])
             ->withMin([
-                'variants as min_price' => $variantFilter,
+                'variants' => $variantFilter,
             ], 'price');
 
-        if (isset($filters['category'])) {
-            $query->where('category_id', $filters['category']);
-        }
-
-        if (isset($filters['search'])) {
+        if (!empty($filters['search'])) {
             $search = $filters['search'];
 
             $query->where(function ($query) use ($search) {
@@ -59,20 +60,46 @@ class ProductController extends Controller
             });
         }
 
-        match ($filters['sort'] ?? 'newest') {
-            'price_asc' => $query->orderBy('min_price', 'asc'),
-            'price_desc' => $query->orderBy('min_price', 'desc'),
-            'name_asc' => $query->orderBy('name', 'asc'),
-            'name_desc' => $query->orderBy('name', 'desc'),
-            default => $query->orderByDesc('created_at'),
-        };
+        if (!empty($filters['category'])) {
+            $categoryId = $filters['category'];
 
-        $products = $query->orderBy('id')
-            ->paginate($filters['per_page'] ?? 12);
+            $query->whereHas('category', function ($query) use ($categoryId) {
+                $query->where(function ($query) use ($categoryId) {
+                    $query->where('id', $categoryId)
+                        ->orWhere('parent_id', $categoryId);
+                });
+            });
+        }
+
+        switch ($filters['sort'] ?? 'newest') {
+            case 'price_asc':
+                $query->orderBy('variants_min_price', 'asc');
+                break;
+
+            case 'price_desc':
+                $query->orderBy('variants_min_price', 'desc');
+                break;
+
+            case 'name_asc':
+                $query->orderBy('name', 'asc');
+                break;
+
+            case 'name_desc':
+                $query->orderBy('name', 'desc');
+                break;
+
+            default:
+                $query->latest('created_at');
+                break;
+        }
+
+        $products = $query->paginate($filters['per_page'] ?? 12);
 
         return response()->json([
             'items' => $products->getCollection()
-                ->map(fn($product) => $this->productData($product)),
+                ->map(fn($product) => $this->productData($product))
+                ->values(),
+
             'meta' => [
                 'current_page' => $products->currentPage(),
                 'last_page' => $products->lastPage(),
@@ -81,53 +108,63 @@ class ProductController extends Controller
             ],
         ]);
     }
-
     public function show(int $id)
     {
-        $product = Product::where('active', true)
+        $product = Product::query()
+            ->where('active', true)
+            ->whereHas('category', function ($query) {
+                $query->where('active', true);
+            })
+            ->whereHas('variants', function ($query) {
+                $query->where('active', true);
+            })
             ->with([
                 'category',
                 'images',
                 'tags',
-                'variants.inventory',
+                'variants' => function ($query) {
+                    $query->where('active', true)
+                        ->with('inventory');
+                },
             ])
             ->findOrFail($id);
 
-        return response()->json(
-            $this->productData($product)
-        );
+        return response()->json($this->productData($product));
     }
 
     private function productData(Product $product): array
     {
-        $primaryImage = $product->images->firstWhere('is_primary', true) ?? $product->images->first();
-
         return [
-            'primary_image' => $primaryImage?->url ?? asset('images/placeholder.svg'),
             'id' => $product->id,
             'name' => $product->name,
             'description' => $product->description,
             'brand' => $product->brand,
             'active' => $product->active,
+
             'category' => $product->category,
             'tags' => $product->tags,
-            'min_price' => $product->variants->min('price'),
-            'max_price' => $product->variants->max('price'),
 
-            'images' => $product->images->map(function ($image) {
-                return [
-                    'id' => $image->id,
-                    'variant_id' => $image->variant_id,
-                    'path' => $image->path,
-                    'url' => $image->url,
-                    'alt' => $image->alt,
-                    'sort_order' => $image->sort_order,
-                    'is_primary' => $image->is_primary,
-                ];
-            })->values(),
+            'styles' => $product->styles ?? [],
+            'occasions' => $product->occasions ?? [],
+            'seasons' => $product->seasons ?? [],
+
+            'min_price' => (float) $product->variants->min('price'),
+            'max_price' => (float) $product->variants->max('price'),
+
+            'primary_image' => $product->images->first()?->url ?? asset('images/placeholder.svg'),
+
+            'images' => $product->images->map(fn($image) => [
+                'id' => $image->id,
+                'variant_id' => $image->variant_id,
+                'path' => $image->path,
+                'url' => $image->url,
+                'sort_order' => $image->sort_order,
+                'alt' => $image->alt,
+                'is_primary' => $image->is_primary,
+            ])->values(),
 
             'variants' => $product->variants->map(function ($variant) {
-                $available = $variant->inventory?->available ?? 0;
+                $stock = $variant->inventory?->available ?? 0;
 
                 return [
                     'id' => $variant->id,
@@ -135,14 +172,14 @@ class ProductController extends Controller
                     'size' => $variant->size,
                     'color' => $variant->color,
                     'gender' => $variant->gender,
-                    'price' => $variant->price,
-                    'stock' => $available,
-                    'available' => $available > 0,
-                    'status' => $available > 0
+                    'price' => (float) $variant->price,
+                    'stock' => $stock,
+                    'available' => $stock > 0,
+                    'status' => $stock > 0
                         ? 'available'
                         : 'out_of_stock',
                 ];
-            }),
+            })->values(),
         ];
     }
 }

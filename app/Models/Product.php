@@ -13,6 +13,9 @@ class Product extends Model
         'description',
         'brand',
         'active',
+        'styles',
+        'occasions',
+        'seasons',
         'shopify_product_gid',
     ];
 
@@ -20,6 +23,9 @@ class Product extends Model
     {
         return [
             'active' => 'boolean',
+            'styles' => 'array',
+            'occasions' => 'array',
+            'seasons' => 'array',
         ];
     }
 
