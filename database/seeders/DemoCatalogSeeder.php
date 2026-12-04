@@ -13,20 +13,21 @@ class DemoCatalogSeeder extends Seeder
     public function run(): void
     {
         $products = [
-            ['Camiseta oversized', 1, 299, 'CAM-OV'],
-            ['Camiseta estampada', 1, 349, 'CAM-ES'],
-            ['Camiseta cuello V', 1, 249, 'CAM-CV'],
-            ['Pantalon recto', 2, 599, 'PAN-RE'],
-            ['Pantalon jogger', 2, 499, 'PAN-JO'],
-            ['Pantalon casual', 2, 649, 'PAN-CA'],
-            ['Sudadera con capucha', 3, 699, 'SUD-CA'],
-            ['Sudadera clasica', 3, 549, 'SUD-CL'],
-            ['Chamarra casual', 4, 899, 'CHA-CA'],
+            ['Camiseta oversized', 'Camisetas', 299, 'CAM-OV'],
+            ['Camiseta estampada', 'Camisetas', 349, 'CAM-ES'],
+            ['Camiseta cuello V', 'Camisetas', 249, 'CAM-CV'],
+            ['Pantalon recto', 'Pantalones', 599, 'PAN-RE'],
+            ['Pantalon jogger', 'Pantalones', 499, 'PAN-JO'],
+            ['Pantalon casual', 'Pantalones', 649, 'PAN-CA'],
+            ['Sudadera con capucha', 'Sudaderas', 699, 'SUD-CA'],
+            ['Sudadera clasica', 'Sudaderas', 549, 'SUD-CL'],
+            ['Chamarra casual', 'Chamarras', 899, 'CHA-CA'],
         ];
 
-        foreach ($products as [$name, $categoryId, $price, $sku]) {
+        foreach ($products as [$name, $categoryName, $price, $sku]) {
 
-            $category = Category::findOrFail($categoryId);
+            $category = Category::where('name', $categoryName)
+                ->firstOrFail();
 
             $product = Product::firstOrCreate(
                 [
