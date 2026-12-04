@@ -21,6 +21,14 @@ class Order extends Model
         'status',
         'purchase_attempt_id',
         'ordered_at',
+        'shopify_cart_gid',
+        'checkout_url',
+        'checkout_expires_at',
+    ];
+
+    protected $hidden = [
+        'shopify_cart_gid',
+        'checkout_url',
     ];
 
     protected function casts(): array
@@ -28,6 +36,7 @@ class Order extends Model
         return [
             'total' => 'decimal:2',
             'ordered_at' => 'datetime',
+            'checkout_expires_at' => 'datetime',
         ];
     }
 
