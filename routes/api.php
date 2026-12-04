@@ -61,6 +61,8 @@ Route::prefix('v1')->group(function () {
 
                 Route::get('/me', [AuthController::class, 'me']);
 
+                Route::patch('/me', [AuthController::class, 'updateProfile'])->middleware('role:customer');
+
                 Route::post('/mfa/setup', [MfaController::class, 'setup']);
 
                 Route::get('/sessions', [SessionController::class, 'index']);
