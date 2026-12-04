@@ -82,7 +82,7 @@ it('reports incompatible category, subcategory, duplicate SKU and invalid varian
             'SKU no sigue SIENNA-<id>-V<número>, esperado por el Front actual.',
             'La talla supera el máximo local de 3 caracteres.',
             'El color supera el máximo local de 30 caracteres.',
-            'Precio no cabe en el campo local decimal(10,2).',
+            'Precio no es positivo o no cabe en el campo local decimal(10,2).',
             'Inventario Shopify ausente o fuera del rango local; requiere revisión.'
         );
 });
