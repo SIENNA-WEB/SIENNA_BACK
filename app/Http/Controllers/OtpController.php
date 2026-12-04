@@ -2,15 +2,22 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\SendOtpRequest;
+use App\Http\Requests\VerifyOtpRequest;
+
 class OtpController extends Controller
 {
-    public function send()
+    public function send(SendOtpRequest $request)
     {
-        abort(501);
+        return response()->json([
+            'message' => 'La recuperacion mediante OTP no esta disponible actualmente.',
+        ], 503);
     }
 
-    public function verify()
+    public function verify(VerifyOtpRequest $request)
     {
-        abort(501);
+        return response()->json([
+            'message' => 'La recuperacion mediante OTP no esta disponible actualmente.',
+        ], 503);
     }
 }
