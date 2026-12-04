@@ -147,9 +147,9 @@ Esta comprobación permite verificar la disponibilidad del backend, pero no vali
 
 ### 3.6 Configuración CORS
 
-Se configuró CORS (Cross-Origin Resource Sharing) mediante el archivo config/cors.php, con el objetivo de permitir la comunicación entre el frontend desarrollado en Angular y el backend desarrollado en Laravel durante el desarrollo local.
+Se configura CORS mediante `config/cors.php`, usando `FRONTEND_URL` para limitar los orígenes permitidos. Admite varios orígenes separados por comas; en producción debe contener el origen exacto del frontend, sin ruta.
 
-* Origen permitido: http://localhost:4200.
+* Origen local por defecto: http://localhost:4200.
 * Rutas permitidas: api/* y sanctum/csrf-cookie.
 * Credenciales permitidas: sí.
 
@@ -553,6 +553,18 @@ La rúbrica solicita revisión de metodología y riesgos por sprint. Los bloques
 Para PR, usar rama aislada, descripción, requisito/issue, pruebas reales, revisión cruzada, resolución documentada de conflictos y merge acordado. La rama `main` no se considera protegida sin evidencia de Rulesets/Branch protection.
 
 ## 16. Despliegue, logging y manual operativo
+
+### Inspección inicial del catálogo Shopify
+
+`php artisan shopify:catalog-dry-run` consulta Shopify Admin API, reporta productos, variantes, SKU, opciones, precios, inventario, URLs de imágenes y diferencias con el contrato actual del Front. No crea ni modifica datos del catálogo, y no descarga imágenes; consulta los SKU locales para reportar coincidencias. Ejecutarlo en el Droplet con la configuración de Shopify ya cacheada; no compartir ni mostrar valores de `.env`.
+
+El Front actual exige SKU `SIENNA-<id>-V<n>`, una categoría Mujer/Hombre/Infantil, un tag `subcategoria:*` reconocido y el marcador interno `catalogo-sienna-v62`. El CSV actual ya aporta categoría y subcategoría como tags simples (por ejemplo, `mujer`, `vestidos`) y `productType` representa la subcategoría; el importador debe normalizar esos valores al formato local. El dry-run valida ese mapeo sin modificar Shopify.
+
+### Importar el catálogo Shopify
+
+`php artisan shopify:import-catalog` es de solo lectura por defecto: muestra productos nuevos, ya importados y bloqueados; no descarga imágenes ni escribe en la base. Antes de importar, respalda la base y revisa que el reporte no tenga observaciones. El comando requiere las columnas `shopify_variant_gid` y `shopify_product_gid`; si aún falta alguna, aplica la migración correspondiente después del respaldo. Luego ejecuta `php artisan shopify:import-catalog --apply` en un entorno revisado y confirma la operación cuando el comando lo solicite.
+
+La importación conserva el producto, variantes, SKU/GID, etiquetas normalizadas e inventario Shopify inicial (`reserved = 0`); descarga imágenes solo desde `cdn.shopify.com` al disco público, con límites de formato, tamaño y dimensiones. Cada producto se importa dentro de una transacción; no elimina ni desactiva productos ausentes de Shopify. Si un producto falla, los anteriores pueden haber quedado importados, y volver a ejecutar el comando los omite mediante el GID único. No ejecutes `--apply` en producción sin revisar el dry-run y respaldar la base.
 
 ### Despliegue y operación
 

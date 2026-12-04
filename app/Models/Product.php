@@ -16,6 +16,7 @@ class Product extends Model
         'styles',
         'occasions',
         'seasons',
+        'shopify_product_gid',
     ];
 
     protected function casts(): array
