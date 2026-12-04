@@ -79,4 +79,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(OrderStatusHistory::class);
     }
+
+    public function mfaCredential()
+    {
+        return $this->hasOne(MfaCredential::class);
+    }
 }

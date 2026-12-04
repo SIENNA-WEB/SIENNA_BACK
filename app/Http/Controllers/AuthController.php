@@ -9,6 +9,8 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -44,8 +46,33 @@ class AuthController extends Controller
             ], 401);
         }
 
-        $deviceName = $request->validated('device_name')
-            ?? 'Dispositivo desconocido';
+        $deviceName = $request->validated('device_name') ?? 'Dispositivo desconocido';
+
+        if ($user->mfaCredential?->enabled) {
+
+            $challenge = Str::random(64);
+
+            Cache::put(
+                'mfa:challenge:' . hash('sha256', $challenge),
+                [
+                    'user_id' => $user->id,
+                    'device_name' => $request->validated('device_name')
+                        ?? 'Dispositivo desconocido',
+                    'password_fingerprint' => hash(
+                        'sha256',
+                        $user->password
+                    ),
+                ],
+                now()->addMinutes(5)
+            );
+
+            return response()->json([
+                'message' => 'Se requiere autenticación multifactor.',
+                'mfa_required' => true,
+                'challenge' => $challenge,
+                'expires_in' => 300,
+            ], 200)->header('Cache-Control', 'no-store');
+        }
 
         $token = $user->createToken(
             $deviceName,
