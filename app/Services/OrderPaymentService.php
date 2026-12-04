@@ -2,14 +2,15 @@
 
 namespace App\Services;
 
-use App\Models\Order;
-use App\Models\PurchaseAttempt;
 use App\Models\Inventory;
 use App\Models\InventoryMovement;
+use App\Models\Order;
+use App\Models\PurchaseAttempt;
 use App\Models\ShopifyWebhook;
+use App\Notifications\OrderStatusNotification;
+use DomainException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use DomainException;
 
 class OrderPaymentService
 {

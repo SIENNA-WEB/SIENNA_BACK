@@ -23,14 +23,18 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->redirectGuestsTo(
             fn(Request $request) =>
-                $request->is('api/*') ? null : '/login'
+            $request->is('api/*') ? null : '/login'
+        );
+
+        $middleware->prepend(
+            \App\Http\Middleware\RequestIdMiddleware::class
         );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
 
         $exceptions->shouldRenderJsonWhen(
             fn(Request $request, \Throwable $e) =>
-                $request->is('api/*') || $request->expectsJson()
+            $request->is('api/*') || $request->expectsJson()
         );
 
         $exceptions->render(function (
@@ -80,6 +84,9 @@ return Application::configure(basePath: dirname(__DIR__))
                 $e instanceof HttpExceptionInterface
                     ? $e->getHeaders()
                     : []
+            )->header(
+                'X-Request-ID',
+                $request->attributes->get('request_id', '')
             );
         });
     })->create();
