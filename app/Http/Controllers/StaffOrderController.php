@@ -7,6 +7,7 @@ use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use App\Notifications\OrderStatusNotification;
 
 class StaffOrderController extends Controller
 {
@@ -25,7 +26,7 @@ class StaffOrderController extends Controller
 
         return response()->json([
             'items' => $orders->getCollection()
-                ->map(fn ($order) => $this->orderData($order)),
+                ->map(fn($order) => $this->orderData($order)),
             'meta' => [
                 'current_page' => $orders->currentPage(),
                 'last_page' => $orders->lastPage(),
@@ -61,6 +62,14 @@ class StaffOrderController extends Controller
                 $order,
                 $request->user()->id,
                 Order::READY_FOR_PICKUP
+            );
+
+            $order->user->notify(
+                new OrderStatusNotification(
+                    $order->order_ref,
+                    Order::READY_FOR_PICKUP,
+                    (string) $order->total
+                )
             );
 
             return response()->json(
@@ -124,7 +133,7 @@ class StaffOrderController extends Controller
             $order->payments()
                 ->where('status', 'confirmed')
                 ->exists()
-            && round((float) $confirmedAmount * 100)
+                && round((float) $confirmedAmount * 100)
                 >= round((float) $order->total * 100),
             409,
             'El pedido no tiene el pago confirmado.'

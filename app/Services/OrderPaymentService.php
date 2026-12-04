@@ -50,7 +50,7 @@ class OrderPaymentService
 
             $this->ensure(
                 !$order->shopify_order_id ||
-                $order->shopify_order_id === $event->shopify_order_id,
+                    $order->shopify_order_id === $event->shopify_order_id,
                 'Identificador Shopify en conflicto.'
             );
 
@@ -69,7 +69,6 @@ class OrderPaymentService
             } else {
                 $this->finish($event, 'ignored');
             }
-
         }, 3);
     }
 
@@ -92,8 +91,8 @@ class OrderPaymentService
 
         $this->ensure(
             ($payload['currency'] ?? null) === 'MXN'
-            && isset($payload['total_price'])
-            && $this->cents($payload['total_price'])
+                && isset($payload['total_price'])
+                && $this->cents($payload['total_price'])
                 === $this->cents($order->total),
             'Monto o moneda incorrectos.'
         );
@@ -112,7 +111,7 @@ class OrderPaymentService
 
         $this->ensure(
             $order->status === Order::PENDING_PAYMENT
-            && $attempt->status === Order::PENDING_PAYMENT,
+                && $attempt->status === Order::PENDING_PAYMENT,
             'Pago recibido para un pedido no vigente.'
         );
 
@@ -131,7 +130,7 @@ class OrderPaymentService
 
         $this->ensure(
             $reservations->isNotEmpty()
-            && $reservations->count() === $order->variants->count(),
+                && $reservations->count() === $order->variants->count(),
             'Reservas incompletas.'
         );
 
@@ -144,7 +143,7 @@ class OrderPaymentService
 
             $this->ensure(
                 $variant !== null
-                && (int) $variant->pivot->quantity
+                    && (int) $variant->pivot->quantity
                     === (int) $reservation->quantity,
                 'Cantidad reservada incorrecta.'
             );
@@ -158,7 +157,7 @@ class OrderPaymentService
 
             $this->ensure(
                 $inventory->stock >= $quantity
-                && $inventory->reserved >= $quantity,
+                    && $inventory->reserved >= $quantity,
                 'Inventario reservado insuficiente.'
             );
 
@@ -202,6 +201,14 @@ class OrderPaymentService
 
         $this->finish($event);
 
+        $order->user->notify(
+            new OrderStatusNotification(
+                $order->order_ref,
+                Order::PAID,
+                (string) $order->total
+            )
+        );
+
         Log::info('order_paid', [
             'order_ref' => $order->order_ref,
         ]);
@@ -219,14 +226,14 @@ class OrderPaymentService
 
         $this->ensure(
             $order->status === Order::PENDING_PAYMENT
-            && $attempt->status === Order::PENDING_PAYMENT,
+                && $attempt->status === Order::PENDING_PAYMENT,
             'Cancelación requiere revisión manual.'
         );
 
         $this->ensure(
             ($event->payload['financial_status'] ?? null)
                 === 'voided'
-            || ($event->payload['financial_status'] ?? null)
+                || ($event->payload['financial_status'] ?? null)
                 === 'pending',
             'Cancelación con posible pago requiere revisión.'
         );
@@ -307,10 +314,10 @@ class OrderPaymentService
 
             $this->ensure(
                 $item !== null
-                && (int) ($line['quantity'] ?? 0)
+                    && (int) ($line['quantity'] ?? 0)
                     === $item['quantity']
-                && isset($line['price'])
-                && $this->cents($line['price']) === $item['price'],
+                    && isset($line['price'])
+                    && $this->cents($line['price']) === $item['price'],
                 'Artículos Shopify no coinciden.'
             );
 
