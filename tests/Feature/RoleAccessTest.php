@@ -94,4 +94,56 @@ class RoleAccessTest extends TestCase
 
         $this->assertTrue($policy->view($user, $order));
     }
+
+    // Rechazar invitados en endpoints administrativos
+    public function test_guest_cannot_access_real_admin_endpoints(): void
+    {
+        $endpoints = [
+            '/api/v1/admin/users',
+            '/api/v1/admin/products',
+            '/api/v1/admin/inventory',
+            '/api/v1/admin/payments',
+        ];
+
+        foreach ($endpoints as $endpoint) {
+            $this->getJson($endpoint)
+                ->assertStatus(401);
+        }
+    }
+    // Rechazar clientes en endpoints administrativos
+
+    public function test_customer_cannot_access_real_admin_endpoints(): void
+    {
+        Sanctum::actingAs($this->makeUser('customer'));
+
+        $endpoints = [
+            '/api/v1/admin/users',
+            '/api/v1/admin/products',
+            '/api/v1/admin/inventory',
+            '/api/v1/admin/payments',
+        ];
+
+        foreach ($endpoints as $endpoint) {
+            $this->getJson($endpoint)
+                ->assertStatus(403);
+        }
+    }
+
+    // Rechazar empleados en endpoints administrativos
+    public function test_employee_cannot_access_real_admin_endpoints(): void
+{
+    Sanctum::actingAs($this->makeUser('employee'));
+
+    $endpoints = [
+        '/api/v1/admin/users',
+        '/api/v1/admin/products',
+        '/api/v1/admin/inventory',
+        '/api/v1/admin/payments',
+    ];
+
+    foreach ($endpoints as $endpoint) {
+        $this->getJson($endpoint)
+            ->assertStatus(403);
+    }
+}
 }

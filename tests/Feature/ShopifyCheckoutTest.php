@@ -69,10 +69,10 @@ beforeEach(function () {
     Sanctum::actingAs($this->customer);
 });
 
-function prepareShopifyCheckoutOrder($test): array
+function prepareShopifyCheckoutOrder($test, Variant $variant): array
 {
     $test->postJson('/api/v1/cart/items', [
-        'variant_id' => $test->variant->id,
+        'variant_id' => $variant->id,
         'qty' => 2,
     ])->assertCreated();
 
@@ -82,13 +82,13 @@ function prepareShopifyCheckoutOrder($test): array
 
     return [
         $response->json('order_ref'),
-        $test->variant->shopify_variant_gid,
-        (float) $test->variant->price,
+        $variant->shopify_variant_gid,
+        (float) $variant->price,
     ];
 }
 
 test('regenera un enlace guardado que solo apunta a la portada de Shopify', function () {
-    [$ref, $variantGid, $unitPrice] = prepareShopifyCheckoutOrder($this);
+    [$ref, $variantGid, $unitPrice] = prepareShopifyCheckoutOrder($this, $this->variant);
     $order = Order::where('order_ref', $ref)->firstOrFail();
     $order->update([
         'shopify_cart_gid' => 'gid://shopify/Cart/old-cart?key=old-key',
@@ -129,7 +129,7 @@ test('regenera un enlace guardado que solo apunta a la portada de Shopify', func
 });
 
 test('no entrega la portada si Shopify no devuelve una ruta de carrito', function () {
-    [$ref, $variantGid, $unitPrice] = prepareShopifyCheckoutOrder($this);
+    [$ref, $variantGid, $unitPrice] = prepareShopifyCheckoutOrder($this, $this->variant);
 
     Http::fake(function (ClientRequest $request) use ($variantGid, $unitPrice) {
         if (str_ends_with($request->url(), '/admin/oauth/access_token')) {
