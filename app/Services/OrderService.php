@@ -72,6 +72,13 @@ class OrderService
                 )->lockForUpdate()->first();
 
                 abort_if(
+                    !$inventory ||
+                        ($inventory->stock - $inventory->reserved) < $quantity,
+                    409,
+                    'Inventario disponible insuficiente.'
+                );
+
+                abort_if(
                     !$variant->active
                         || !$variant->product->active
                         || !$variant->product->category->active
@@ -145,7 +152,6 @@ class OrderService
                 'variants.product',
                 'purchaseAttempt',
             ]);
-
         }, 3);
     }
 }
