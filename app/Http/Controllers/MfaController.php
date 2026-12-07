@@ -17,7 +17,7 @@ class MfaController extends Controller
 {
     public function status(Request $request)
     {
-        $credential = $request->user()->mfaCredential;
+        $credential = $request->user()->mfaCredential()->first();
 
         return response()->json([
             'enabled' => (bool) $credential?->enabled,

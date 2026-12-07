@@ -14,9 +14,7 @@ test('un cliente puede registrarse correctamente', function () {
         'password_confirmation' => 'SiennaTest123!',
     ]);
 
-    $response->assertCreated()
-        ->assertJsonPath('user.email', 'registro@example.com')
-        ->assertJsonPath('user.role', 'customer');
+    $response->assertCreated()->assertJsonPath('user.email', 'registro@example.com')->assertJsonPath('user.role', 'customer');
 
     $this->assertDatabaseHas('users', [
         'email' => 'registro@example.com',
@@ -31,14 +29,12 @@ test('un usuario puede iniciar sesion correctamente', function () {
     $this->postJson('/api/v1/auth/login', [
         'email' => $user->email,
         'password' => 'SiennaTest123!',
-    ])->assertOk()
-        ->assertJsonStructure([
-            'message',
-            'token',
-            'token_type',
-            'user',
-        ])
-        ->assertJsonPath('user.email', $user->email);
+    ])->assertOk()->assertJsonStructure([
+        'message',
+        'token',
+        'token_type',
+        'user',
+    ])->assertJsonPath('user.email', $user->email);
 });
 
 test('una contraseña incorrecta devuelve 401', function () {
@@ -63,19 +59,16 @@ test('un usuario inactivo no puede iniciar sesion', function () {
 });
 
 test('el registro rechaza datos invalidos', function () {
-    $this->postJson('/api/v1/auth/register', [])
-        ->assertUnprocessable()
-        ->assertJsonValidationErrors([
-            'name',
-            'last_name',
-            'email',
-            'password',
-        ]);
+    $this->postJson('/api/v1/auth/register', [])->assertUnprocessable()->assertJsonValidationErrors([
+        'name',
+        'last_name',
+        'email',
+        'password',
+    ]);
 });
 
 test('un invitado no puede consultar su perfil', function () {
-    $this->getJson('/api/v1/auth/me')
-        ->assertUnauthorized();
+    $this->getJson('/api/v1/auth/me')->assertUnauthorized();
 });
 
 test('un usuario puede consultar su perfil', function () {

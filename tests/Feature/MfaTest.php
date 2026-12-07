@@ -7,28 +7,24 @@ test('el estado mfa distingue entre no configurado y pendiente', function () {
     $user = User::factory()->create();
     $token = $user->createToken('test')->plainTextToken;
 
-    $this->withToken($token)
-        ->getJson('/api/v1/auth/mfa/status')
-        ->assertOk()
-        ->assertExactJson([
-            'enabled' => false,
-            'pending' => false,
-        ]);
+    $this->withToken($token)->getJson('/api/v1/auth/mfa/status')->assertOk()->assertExactJson([
+        'enabled' => false,
+        'pending' => false,
+    ]);
 
-    $this->withToken($token)
-        ->postJson('/api/v1/auth/mfa/setup', [
-            'password' => 'password',
-        ])
-        ->assertOk()
-        ->assertJsonStructure(['secret', 'otpauth_url']);
+    $this->withToken($token)->postJson('/api/v1/auth/mfa/setup', [
+        'password' => 'password',
+    ])->assertOk()->assertJsonStructure(['secret', 'otpauth_url']);
 
-    $this->withToken($token)
-        ->getJson('/api/v1/auth/mfa/status')
-        ->assertOk()
-        ->assertExactJson([
-            'enabled' => false,
-            'pending' => true,
-        ]);
+    $this->assertDatabaseHas('mfa_credentials', [
+        'user_id' => $user->id,
+        'enabled' => false,
+    ]);
+
+    $this->withToken($token)->getJson('/api/v1/auth/mfa/status')->assertOk()->assertExactJson([
+        'enabled' => false,
+        'pending' => true,
+    ]);
 });
 
 test('configurar mfa requiere la contraseña actual', function () {
@@ -37,11 +33,9 @@ test('configurar mfa requiere la contraseña actual', function () {
     ]);
     $token = $user->createToken('test')->plainTextToken;
 
-    $this->withToken($token)
-        ->postJson('/api/v1/auth/mfa/setup', [
-            'password' => 'incorrecta',
-        ])
-        ->assertForbidden();
+    $this->withToken($token)->postJson('/api/v1/auth/mfa/setup', [
+        'password' => 'incorrecta',
+    ])->assertForbidden();
 
     $this->assertDatabaseMissing('mfa_credentials', [
         'user_id' => $user->id,

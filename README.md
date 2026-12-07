@@ -1,13 +1,15 @@
 # SiennaWork — Backend (Laravel) | SIENNA_BACK
 
-**Universidad Tecnológica de Torreón** · Formulación de Proyectos de Tecnología · Equipo 3 · Unidad 2  
+**Universidad Tecnológica de Torreón** · Formulación de Proyectos de Tecnología · Equipo 3 · Unidad 3  
 **Responsables:** Natalia Anile Díaz Alvarado y Juan Miguel Hinojos Gutiérrez (Mike)  
-**Actualizado:** 04 de Diciembre de 2026  
+**Actualizado:** 06 de Diciembre de 2026  
 **Repositorio backend:** [SIENNA_BACK](https://github.com/SIENNA-WEB/SIENNA_BACK) · **Frontend/documentación principal:** [SIENNA_FRONT](https://github.com/SIENNA-WEB/SIENNA_FRONT).
 
 > Este README conserva la documentación académica de las Unidades 1 y 2 e incorpora los avances técnicos de la Unidad 3. El backend dispone de autenticación, autorización por roles, catálogo, inventario, favoritos, carrito, preferencias, outfits, pedidos, reservas e integración con Shopify. Algunas funcionalidades todavía requieren pruebas de integración, validación de proveedores externos y despliegue en staging.
 >
 > Para consultar la instalación, configuración, endpoints y operación actual del backend, revisar el [Manual técnico del backend](docs/backend-guide.md).
+>
+> Para consultar los procedimientos de ejecución, documentación y resultados de las pruebas, revisar el apartado [Pruebas y aseguramiento de calidad](#14-pruebas-y-aseguramiento-de-calidad).
 
 ## Índice
 
@@ -20,11 +22,11 @@
 7. [Git/GitHub: justificación, workflow y seguridad](#7-gitgithub-justificación-workflow-y-seguridad)
 8. [Pruebas y verificación](#8-pruebas-y-verificación)
 9. [Evidencias y cobertura de la rúbrica](#9-evidencias-y-cobertura-de-la-rúbrica)
-10. [Pendientes, decisiones y conclusión](#10-pendientes-decisiones-y-conclusión)
+10. [Continuidad técnica y conclusión](#10-continuidad-técnica-y-conclusión)
 11. [Unidad 3: estado técnico y alcance](#11-unidad-3-estado-técnico-y-alcance)
 12. [API, migraciones e integración](#12-api-migraciones-e-integración)
 13. [Seguridad y patrones de diseño](#13-seguridad-y-patrones-de-diseño)
-14. [Pruebas: resultados y escenarios propuestos](#14-pruebas-resultados-y-escenarios-propuestos)
+14. [Pruebas y aseguramiento de calidad](#14-pruebas-y-aseguramiento-de-calidad)
 15. [Riesgos, defectos y metodología](#15-riesgos-defectos-y-metodología)
 16. [Despliegue, logging y manual operativo](#16-despliegue-logging-y-manual-operativo)
 17. [Trazabilidad con la rúbrica U3](#17-trazabilidad-con-la-rúbrica-u3)
@@ -107,7 +109,8 @@ Abrir `http://127.0.0.1:8000`. En Windows PowerShell, en lugar de `cp` también 
 
 ### 3.3 Configuración de MySQL (no contienen credenciales reales)
 
-Cuando se integre la base de datos, configurar en el archivo **local** `.env` los parámetros necesarios. Este bloque es una **plantilla ilustrativa**, no credenciales ni indicación de que la conexión ya funcione:
+Para establecer la conexión con MySQL, configurar en el archivo **local** `.env` los parámetros correspondientes. El siguiente bloque es una **plantilla ilustrativa** y no contiene credenciales reales.
+
 
 ```dotenv
 APP_ENV=local
@@ -121,7 +124,9 @@ DB_USERNAME=usuario_local
 DB_PASSWORD=REEMPLAZAR_SOLO_EN_ENV_LOCAL
 ```
 
-No publicar valores reales. Antes de ejecutar migraciones, comprobar `config/database.php`, conexión, coherencia de las migraciones con el DER v2.1 y disponibilidad de un respaldo si hay datos persistentes. El comando **futuro** (no confirmado ejecutado) es `php artisan migrate`, aplicable solo cuando exista una configuración y migraciones seguras y revisadas.
+No publicar valores reales. Durante la Unidad 3 se verificó la conectividad con MySQL y la aplicación de las migraciones mediante los comandos `php artisan migrate` y `php artisan migrate:status`.
+
+Antes de ejecutar migraciones en otros entornos, verificar la configuración de la base de datos y disponer de un respaldo cuando existan datos persistentes.
 
 ### 3.4 Diagnóstico básico
 
@@ -171,27 +176,28 @@ flowchart LR
     BROWSER[Cliente / Personal / Administrador]
   end
   subgraph FRONT[SIENNA_FRONT - Angular]
-    UI[Interfaz Angular responsiva - implementada por Mike]
+    UI[Interfaz Angular responsiva]
     ROUTER[Rutas y navegación Angular]
     HTTP[Cliente HTTP / API]
   end
   subgraph BACK[SIENNA_BACK - Laravel]
-    ROUTES[Rutas API parciales - ver §12]
+    ROUTES[Rutas API]
     AUTH[Sanctum y middleware active/role]
-    SERVICES[Catálogo, inventario y carrito parciales; checkout/pickup pendientes]
-    ORM[Modelos y migraciones presentes; estado por validar]
+    SERVICES[Controladores y servicios de negocio]
+    ORM[Modelos Eloquent y migraciones]
   end
-  DB[(MySQL - estado de conexión/migración por validar)]
-  PAY[[Pasarela de pago - proveedor sin seleccionar]]
+  DB[(MySQL)]
+  PAY[Shopify]
   BROWSER --> UI
   UI --> ROUTER
   ROUTER --> HTTP
-  HTTP -->|HTTPS / JSON, previsto| ROUTES
+  HTTP -.->|Integración pendiente| ROUTES
   ROUTES --> AUTH
   AUTH --> SERVICES
   SERVICES --> ORM
   ORM --> DB
-  SERVICES -.->|Integración futura| PAY
+  SERVICES -->|Checkout externo| PAY
+  PAY -->|Webhooks| ROUTES
 ```
 
 [Fuente editable de la arquitectura](docs/diagramas/ARQUITECTURA_SiennaWork.mmd).
@@ -385,6 +391,8 @@ Se mantiene el principio de revisión cruzada y el manejo de secretos. No se da 
 
 ## 8. Pruebas y verificación
 
+> **Antecedente histórico de Unidad 2:** este apartado conserva los resultados y el estado del proyecto durante los primeros sprints. Los resultados actualizados de las pruebas de Unidad 3 se encuentran en el [apartado 14](#14-pruebas-y-aseguramiento-de-calidad--unidad-3).
+
 | Comprobación | Procedimiento de verificación | Estado |
 |---|---|---|
 | Proyecto Laravel / dependencias | `php artisan --version`, `composer validate` | El README de U2 reportaba Laravel 13.44.1 y dependencias locales instaladas; no se reejecutó en esta actualización |
@@ -450,17 +458,21 @@ Las siguientes actividades pertenecen a **la evolución del MVP**, no al alcance
 
 ## 11. Unidad 3: estado técnico y alcance
 
-**Corte documental:** 4 de diciembre de 2026. La carpeta local tiene más avance de backend que el ZIP descrito en el handoff. Se documenta lo visible en el código fuente actual, pero no se infiere que el servidor esté desplegado ni que las rutas estén integradas con Angular.
+Durante la Unidad 3 se amplió la implementación del backend y se realizaron pruebas automatizadas y manuales para verificar sus funcionalidades.
 
-| Componente | Evidencia actual en el repositorio | Límite |
+| Componente | Estado actual | Limitaciones |
 |---|---|---|
-| Laravel / PHP | `composer.json` declara Laravel `^13.17` y PHP `^8.3` | Versión runtime de la máquina debe confirmarse |
-| API | Rutas operativas parciales para autenticación, catálogo, disponibilidad, favoritos y carrito; endpoints adicionales declarados para Sprint 2 | Varias rutas de MFA, recuperación, sesiones, pedidos, Shopify, staff/admin tienen controlador placeholder que responde 501 |
-| Acceso | Sanctum, middleware `active` y middleware `role` en grupos protegidos; tests de autorización en el reporte Sprint 1 | No reemplaza pruebas de cada ruta/recurso ni hace implementados los grupos placeholder |
-| Datos | Migraciones framework/Sanctum y del dominio | Estado aplicado y compatibilidad real con MySQL por verificar |
-| Automatización | Reporte JUnit versionado: 72 tests, 335 aserciones, 0 errores/fallos | Reproducción requiere disponer de MySQL de pruebas `sienna_testing` aislado |
+| Laravel / PHP | Backend desarrollado y ejecutado localmente con PHP 8.4.27 | Despliegue productivo pendiente |
+| API | Autenticación, catálogo, inventario, favoritos, carrito, pedidos y operaciones administrativas | Integración completa con Angular pendiente |
+| Seguridad | Sanctum, roles, sesiones, MFA y recuperación de contraseña | Validación integral de proveedores externos pendiente |
+| Base de datos | Migraciones aplicadas y conectividad con MySQL verificada | Respaldos y recuperación productiva pendientes |
+| Pagos | Checkout Shopify, reservas y procesamiento de webhooks | Flujos de pago validados mediante simulaciones; pago real pendiente |
+| Automatización | Pruebas Pest y ejecución mediante GitHub Actions | Despliegue continuo no implementado |
+| Monitoreo | Registro de solicitudes, errores y recursos locales | Monitoreo continuo en producción pendiente |
 
-El alcance de negocio sigue siendo tienda online con recolección pickup en una sola sucursal. Envío a domicilio, operación multisucursal, Shopify productivo y recomendaciones avanzadas no se agregan por inferencia.
+El alcance de negocio sigue siendo una tienda online con recolección de pedidos en una sola sucursal.
+
+Los resultados y evidencias se encuentran en el [apartado 14](#14-pruebas-y-aseguramiento-de-calidad).
 
 ## 12. API, migraciones e integración
 
@@ -471,19 +483,19 @@ El alcance de negocio sigue siendo tienda online con recolección pickup en una 
 | `GET /api/health`, `GET /api/v1/health` | Comprobación básica de disponibilidad | Público; respuesta declarada en código |
 | `POST /api/v1/auth/register`, `POST /api/v1/auth/login` | Registro e inicio de sesión | Público, `throttle:5,1` |
 | `GET /api/v1/auth/me`, `POST /api/v1/auth/logout` | Perfil autenticado y cierre del token actual | Sanctum; `/me` requiere `active` |
-| `POST /api/v1/auth/forgot-password`, `POST /api/v1/auth/reset-password` | Recuperación/cambio de contraseña | `throttle:5,1`; controlador placeholder, responde 501 |
-| `POST /api/v1/auth/mfa/verify`, `POST /api/v1/auth/otp/send`, `POST /api/v1/auth/otp/verify` | MFA y OTP | `throttle:5,1`; controladores placeholder, responden 501 |
-| `POST /api/v1/auth/mfa/setup` | Preparar configuración MFA | Sanctum + `active`; controlador placeholder, responde 501 |
-| `GET /api/v1/auth/sessions`, `DELETE /api/v1/auth/sessions/{id}` | Listado/revocación de sesiones | Sanctum + `active`; controlador placeholder, responde 501 |
+| `POST /api/v1/auth/forgot-password`, `POST /api/v1/auth/reset-password` | Recuperación/cambio de contraseña | Implementado y probado mediante notificaciones simuladas |
+| `POST /api/v1/auth/mfa/verify`, `POST /api/v1/auth/otp/send`, `POST /api/v1/auth/otp/verify` | MFA y OTP | Implementado y validado mediante pruebas automatizadas. Servicio externo no habilitado |
+| `POST /api/v1/auth/mfa/setup` | Preparar configuración MFA | Implementado y probado |
+| `GET /api/v1/auth/sessions`, `DELETE /api/v1/auth/sessions/{id}` | Listado/revocación de sesiones | Listado y revocación implementados y probados |
 | `GET /api/v1/user` | Consultar usuario autenticado | Sanctum y `active` |
 | `GET /api/v1/categories`, `GET /api/v1/products`, `GET /api/v1/products/{id}` | Consulta de categorías/productos | Público |
 | `GET /api/v1/variants/{id}/availability` | Consultar disponibilidad de variante | Público |
 | `GET/POST /api/v1/favorites`, `DELETE /api/v1/favorites/{id}` | Consultar/agregar/quitar favoritos | Sanctum, usuario activo, rol `customer`; lógica implementada y cubierta por tests |
 | `GET/POST /api/v1/cart`, `PATCH/DELETE /api/v1/cart/items/{id}` | Consultar y modificar carrito | Sanctum, usuario activo, rol `customer`; valida existencia, disponibilidad y totales |
-| `POST /api/v1/orders/prepare`, `POST /api/v1/orders/{ref}/checkout`, `GET /api/v1/orders/{ref}/status`, `GET /api/v1/my/orders[/{id}]` | Preparación de compra, checkout y consulta de pedidos | Sanctum + `active` + rol `customer`; Order/CheckoutController placeholder, responde 501 |
-| `GET /api/v1/staff/orders`, `PATCH /api/v1/staff/orders/{id}/ready`, `PATCH /api/v1/staff/orders/{id}/delivered` | Operación de pedidos pickup | Sanctum + `active` + rol `employee`; controlador placeholder, responde 501 |
-| `GET/POST /api/v1/admin/products`, `PATCH /api/v1/admin/products/{id}`, `PATCH /api/v1/admin/inventory/{variantId}` | Administración de catálogo/inventario | Sanctum + `active` + rol `admin`; controladores placeholder, responde 501 |
-| `POST /api/webhooks/shopify/orders` | Webhook de pedidos Shopify | Ruta pública; controlador placeholder, responde 501; firma/verificación debe implementarse antes de habilitar |
+| `POST /api/v1/orders/prepare`, `POST /api/v1/orders/{ref}/checkout`, `GET /api/v1/orders/{ref}/status`, `GET /api/v1/my/orders[/{id}]` | Preparación de compra, checkout y consulta de pedidos | Implementados y probados a nivel de API; checkout simulado |
+| `GET /api/v1/staff/orders`, `PATCH /api/v1/staff/orders/{id}/ready`, `PATCH /api/v1/staff/orders/{id}/delivered` | Operación de pedidos pickup | Operaciones pickup implementadas y probadas |
+| `GET/POST /api/v1/admin/products`, `PATCH /api/v1/admin/products/{id}`, `PATCH /api/v1/admin/inventory/{variantId}` | Administración de catálogo/inventario | Operaciones implementadas; validación según los casos registrados |
+| `POST /api/webhooks/shopify/orders` | Webhook de pedidos Shopify | Validación de firma, procesamiento e idempotencia probados mediante eventos simulados |
 
 Los endpoints funcionales no deben confundirse con las rutas declaradas a modo de contrato: `CheckoutController`, `OrderController`, `StaffOrderController`, `AdminProductController`, `AdminInventoryController`, `MfaController`, `OtpController`, `PasswordResetController`, `SessionController` y `ShopifyWebhookController` contienen métodos que abortan con HTTP 501. La colección de referencia está en [`docs/SIENA API v1.postman_collection.json`](docs/SIENA%20API%20v1.postman_collection.json); sus requests no implican que el endpoint ya esté implementado.
 
@@ -497,7 +509,13 @@ Procedimiento seguro sugerido para desarrollo: confirmar conexión y nombre de b
 
 ### 12.3 Contrato pendiente
 
-Las rutas para sesiones múltiples/remotas, MFA, recuperación, checkout, pedidos y Shopify **ya están declaradas** en `routes/api.php`, pero varios controladores responden 501 como se detalla en §12.1. La presencia en la colección Postman tampoco representa implementación funcional. Completar contrato JSON, validación, códigos de error, idempotencia, propiedad de recursos y transiciones de pedido entre Natalia y Mike antes de marcar integración completa.
+### 12.3 Integración pendiente
+
+Las funcionalidades de sesiones, MFA, recuperación de contraseña, checkout, pedidos y procesamiento de webhooks cuentan con implementación en el backend.
+
+La integración completa con Angular permanece pendiente debido a las diferencias identificadas entre el contrato de la API y los servicios utilizados por el frontend.
+
+Las pruebas automatizadas del backend permiten validar las reglas de negocio de manera independiente, pero no sustituyen las pruebas integrales entre ambas aplicaciones.
 
 ## 13. Seguridad y patrones de diseño
 
@@ -517,27 +535,109 @@ El proyecto utiliza la estructura MVC de Laravel: controladores HTTP, modelos El
 
 Buenas prácticas de cierre: validación con Form Requests o reglas explícitas; contraseñas con hash de Laravel; secretos solo en variables de entorno; logs sin credenciales/tokens; HTTPS en entornos expuestos; controles de autorización por propiedad; y pruebas de entrada inválida, límites de tasa e inventario concurrente.
 
-## 14. Pruebas: resultados y escenarios propuestos
+## 14. Pruebas y aseguramiento de calidad
 
-La carpeta `tests/Feature` contiene archivos para autenticación, roles, catálogo, inventario, favoritos, carrito, errores API y medios de producto, además de ejemplos. El artefacto versionado [`docs/testing-sprint-1.xml`](docs/testing-sprint-1.xml) reporta **72 tests, 335 aserciones, 0 errores, 0 fallos y 0 omitidos**, duración aproximada de 31.55 segundos. Este es el resultado registrado para Sprint 1; no equivale a cobertura de código medida ni a pruebas E2E de checkout/MFA/pedidos.
+Durante la Unidad 3 se realizaron pruebas para verificar el funcionamiento, la seguridad, la integración y la estabilidad del sistema SiennaWork.
 
-`phpunit.xml` fuerza `DB_CONNECTION=mysql` y `DB_DATABASE=sienna_testing`; `tests/TestCase.php` además rechaza un ambiente/conexión/nombre de base distinto. Antes de reproducir, confirmar que esa base es aislada y que los tests/migraciones no pueden afectar datos ajenos. El README anterior reporta pruebas manuales de health check/CORS y migraciones; se conservan como evidencia histórica, pero no se revalidaron en este corte.
+### 14.1 Documentación de pruebas
 
-### Casos lógicos propuestos; resultados no ejecutados
+- [Guía de ejecución de pruebas](./docs/TESTING.md)
+- [Documento de pruebas del sistema](./docs/testing/Pruebas%20Sienna.xlsx)
+- [Manual de usuario — Repositorio del frontend](https://github.com/SIENNA-WEB/SIENNA_FRONT)
 
-| ID | Escenario | Resultado esperado | Estado |
-|---|---|---|---|
-| BACK-01 | Registrar usuario con campos válidos | 201, usuario creado y respuesta sin contraseña/hash | Incluido en reporte Sprint 1; test cubierto |
-| BACK-02 | Registro inválido / contraseña incorrecta / usuario inactivo | 422 o 401 controlado, sin token | Incluido en reporte Sprint 1; tests cubiertos |
-| BACK-03 | Acceso sin token, por rol incorrecto o usuario inactivo | 401/403 sin operación protegida | Incluido en reporte Sprint 1; tests de auth/roles |
-| BACK-04 | Catálogo: filtrar/buscar/paginar y ocultar producto inactivo | Resultados acordes al filtro; 404 para producto no visible | Incluido en reporte Sprint 1; tests cubiertos |
-| BACK-05 | Carrito: agregar/actualizar/eliminar, validar stock y totales | Rechazo de cantidades inválidas/stock insuficiente; totales basados en precio servidor | Incluido en reporte Sprint 1; tests cubiertos |
-| BACK-06 | Favoritos aislados por cliente y sin duplicados | Un cliente no consulta ni elimina favoritos ajenos | Incluido en reporte Sprint 1; tests cubiertos |
-| BACK-07 | Cerrar una sesión con dos tokens activos | Revocar token actual y mantener la segunda sesión | Incluido en reporte Sprint 1; test de tokens |
-| BACK-08 | Checkout/confirmación idempotente y webhook Shopify firmado | Un pedido válido, sin duplicados ni confirmación solo por redirect | No ejecutado; los controladores correspondientes responden 501 |
-| BACK-09 | MFA, recuperación, sesiones remotas y transiciones pickup | Flujos seguros con permisos correctos | No ejecutado; controladores placeholder responden 501 |
+El documento de pruebas incluye los casos de prueba, objetivos, precondiciones, procedimientos, resultados esperados y obtenidos, evidencias, estados, defectos identificados y correcciones realizadas.
 
-No sustituir la columna “Estado” con resultados ficticios. Para resultados posteriores, registrar fecha, persona, versión, BD de pruebas, comando, resultado real y evidencia sanitizada.
+### 14.2 Plan y clasificación de pruebas
+
+| Tipo de prueba | Objetivo |
+|---|---|
+| Unitarias | Validar componentes y reglas específicas de manera aislada. |
+| Funcionales | Verificar el comportamiento de los módulos y endpoints. |
+| Integración | Comprobar la comunicación entre componentes, servicios y base de datos. |
+| E2E a nivel de API | Validar flujos completos de negocio mediante solicitudes al backend. |
+| Seguridad | Verificar autenticación, autorización, sesiones, validaciones y protección de recursos. |
+| Administración | Validar operaciones y permisos administrativos. |
+| Implementación | Comprobar la configuración y ejecución de los componentes del sistema. |
+| Conectividad | Verificar la comunicación entre servicios. |
+| Disponibilidad y recuperación | Comprobar la disponibilidad y recuperación local del backend. |
+| Monitoreo y logging | Verificar el registro de solicitudes, errores y recursos del entorno. |
+| Regresión | Comprobar que los cambios no afecten funcionalidades previamente validadas. |
+
+### 14.3 Pruebas automatizadas del backend
+
+Las pruebas del backend fueron desarrolladas utilizando Pest y las herramientas de testing de Laravel.
+
+| Recurso | Ubicación |
+|---|---|
+| Pruebas unitarias | [tests/Unit](./tests/Unit) |
+| Pruebas funcionales, integración y seguridad | [tests/Feature](./tests/Feature) |
+| Flujos E2E a nivel de API | [EndToEndTest.php](./tests/Feature/EndToEndTest.php) |
+| Administración y sesiones | [AdminSessionTest.php](./tests/Feature/AdminSessionTest.php) |
+| Configuración de pruebas | [phpunit.xml](./phpunit.xml) |
+| Configuración de integración continua | [backend-ci.yml](./.github/workflows/backend-ci.yml) |
+
+### 14.4 Ejecución de pruebas
+
+Antes de ejecutar las pruebas, verificar que la base de datos `sienna_testing` sea exclusiva del entorno de pruebas y se encuentre aislada de los datos de desarrollo y producción.
+
+Para ejecutar la suite completa:
+
+```bash
+php artisan test
+```
+
+Para ejecutar únicamente las pruebas unitarias:
+
+```bash
+php artisan test --testsuite=Unit
+```
+
+Para ejecutar las pruebas Feature:
+
+```bash
+php artisan test --testsuite=Feature
+```
+
+Para ejecutar los flujos E2E a nivel de API:
+
+```bash
+php artisan test --filter=EndToEndTest
+```
+
+Para generar un reporte de resultados en formato JUnit:
+
+```bash
+php artisan test --log-junit testing-results.xml
+```
+
+Los procedimientos específicos por módulo, precondiciones y comandos adicionales se encuentran en la [guía de ejecución de pruebas](./docs/TESTING.md).
+
+### 14.5 Resultados y evidencias
+
+Como antecedente, el reporte de Sprint 1 registra 72 pruebas y 335 aserciones, sin errores ni fallos.
+
+- [Reporte histórico de Sprint 1](./docs/testing-sprint-1.xml)
+
+Durante la Unidad 3 se amplió la suite automatizada para incluir recuperación de contraseña, seguridad, pedidos, reservas, pagos, webhooks, administración, sesiones y flujos completos a nivel de API.
+
+Los resultados actualizados, evidencias, estados y observaciones se encuentran en el documento de pruebas del sistema.
+
+### 14.6 Integración continua
+
+El proyecto utiliza GitHub Actions para automatizar la ejecución de pruebas del backend, verificar los cambios realizados en las ramas y generar reportes de resultados en formato JUnit.
+
+- [Configuración del workflow Backend CI](./.github/workflows/backend-ci.yml)
+- [Historial de ejecuciones de GitHub Actions](https://github.com/SIENNA-WEB/SIENNA_BACK/actions)
+- [Pull Request de validación del backend](https://github.com/SIENNA-WEB/SIENNA_BACK/pull/51)
+
+### 14.7 Alcance y limitaciones de la validación
+
+Las pruebas del backend se realizaron en un entorno local y de integración continua. Los servicios externos se simularon cuando fue necesario para validar las reglas de negocio de manera controlada.
+
+Los flujos de demostración del frontend y las pruebas automatizadas del backend no sustituyen la validación integral del sistema conectado en un entorno productivo.
+
+Las limitaciones, pruebas pendientes, resultados parciales y bloqueos se encuentran documentados en el registro de pruebas.
+
 
 ## 15. Riesgos, defectos y metodología
 
@@ -553,6 +653,16 @@ No sustituir la columna “Estado” con resultados ficticios. Para resultados p
 La rúbrica solicita revisión de metodología y riesgos por sprint. Los bloques de riesgo son propuestas; completar fechas reales, responsables, tablero, ceremonias, decisiones y riesgo residual únicamente con registros del equipo. No inventar dailies, reviews, aprobaciones o sprints concluidos.
 
 Para PR, usar rama aislada, descripción, requisito/issue, pruebas reales, revisión cruzada, resolución documentada de conflictos y merge acordado. La rama `main` no se considera protegida sin evidencia de Rulesets/Branch protection.
+
+### 15.1 Registro y gestión de defectos
+
+Durante la Unidad 3 se registraron los defectos identificados durante las pruebas, sus causas, severidad, prioridad, correcciones y resultados de verificación.
+
+El seguimiento se encuentra documentado en las hojas Registro de defectos y Registro de correcciones del documento de pruebas.
+
+- [Registro de pruebas, defectos y correcciones](./docs/testing/Pruebas%20Sienna.xlsx)
+
+Las correcciones del backend se encuentran versionadas mediante Git y se verifican mediante pruebas de regresión e integración continua.
 
 ## 16. Despliegue, logging y manual operativo
 
@@ -570,11 +680,54 @@ La importación conserva el producto, variantes, SKU/GID, etiquetas normalizadas
 
 ### Despliegue y operación
 
-No se documenta un despliegue productivo activo. Una publicación futura requiere HTTPS, `APP_DEBUG=false`, permisos mínimos, base de datos no pública, respaldos, gestión de secretos y validación de CORS/CSRF. Usar migraciones revisadas y un plan de rollback; no copiar `.env` a documentación, capturas o artefactos.
+Durante la Unidad 3 se realizaron verificaciones de preparación, configuración y operación del sistema en un entorno local.
 
-El handoff menciona un workflow frontend, pero no se encontró `.github` en la copia local consultada; verificar la rama remota y sus ejecuciones antes de afirmar CI aprobado. Para backend no se reporta aquí una ejecución CI remota.
+| Componente | Verificación realizada | Resultado |
+|---|---|---|
+| Backend | Instalación de dependencias y ejecución de Laravel | Exitoso |
+| Base de datos | Conectividad con MySQL y aplicación de migraciones | Exitoso |
+| Frontend | Compilación de Angular mediante npm run build | Exitoso, con advertencias |
+| API | Disponibilidad mediante health check y consulta de catálogo | Exitoso |
+| Almacenamiento | Configuración y acceso a archivos públicos | Exitoso |
+| Scheduler | Ejecución de tareas programadas | Exitoso |
+| Queue worker | Procesamiento de un trabajo de prueba | Exitoso |
+| Disponibilidad | Detección de indisponibilidad y recuperación manual | Exitoso |
+| Persistencia | Conservación de datos después del reinicio del backend | Exitoso |
+| Shopify | Conectividad y diagnóstico de coincidencias de SKU | Parcial |
+| Integración Angular–Laravel | Validación del contrato y diagnóstico de datos demo | Bloqueado |
+| Despliegue público del backend | Publicación y acceso mediante HTTPS | Bloqueado |
 
-Logging recomendado: registrar ID de correlación, ruta/código, error interno y eventos de negocio necesarios (cambios de stock/estado), sin registrar tokens, contraseñas, códigos MFA, datos de tarjeta o payloads con información personal. Comprobar rotación, retención y acceso a logs con el responsable del entorno.
+Las evidencias correspondientes se encuentran en las hojas de implementación, conectividad, disponibilidad y recuperación del documento de pruebas.
+
+Estas verificaciones acreditan la preparación y operación local del sistema, pero no sustituyen un despliegue productivo completo.
+
+### Monitoreo y logging
+
+El backend cuenta con mecanismos de registro de solicitudes y errores que permiten consultar información sobre su funcionamiento.
+
+Durante las pruebas locales se verificaron los siguientes elementos:
+
+- Registro de solicitudes HTTP.
+- Método y ruta solicitada.
+- Código de respuesta HTTP.
+- Duración de las solicitudes.
+- Identificadores de correlación mediante X-Request-ID.
+- Registro de errores de la API.
+- Consulta de archivos de logs.
+- Monitoreo puntual de recursos locales.
+
+Los archivos de registro se generan en el directorio `storage/logs/`.
+
+Los resultados y evidencias se encuentran documentados en la hoja Monitoreo y Logging local del documento de pruebas.
+
+No se acredita un sistema de monitoreo continuo, alertas automatizadas ni centralización de logs en producción.
+
+### Integración continua y despliegue
+
+GitHub Actions automatiza la ejecución de las pruebas del backend y la generación de reportes JUnit.
+
+El despliegue continuo del backend no se encuentra implementado. La publicación en un entorno productivo requiere infraestructura disponible, HTTPS, configuración segura, respaldos y validación integral de los componentes.
+
 
 ### Comprobación local segura
 
@@ -593,18 +746,51 @@ Logging recomendado: registrar ID de correlación, ruta/código, error interno y
 
 ## 17. Trazabilidad con la rúbrica U3
 
-| Criterio | Evidencia/estado en esta documentación |
-|---|---|
-| Implementación backend, API y persistencia | §§11–12: rutas/migraciones presentes y límites descritos |
-| Integración frontend-backend | §12.3: integración E2E pendiente; endpoints de carrito/catálogo sí tienen rutas funcionales |
-| Autenticación, multisesiones y recuperación | §13–14: Sanctum y pruebas de tokens; MFA/recuperación/sesiones API declaradas pero responden 501 |
-| Rutas seguras y buenas prácticas | §13: middleware presente, cobertura por recurso debe validarse |
-| Patrones y arquitectura | §13: MVC de Laravel, Sanctum y middleware; sin atribuir patrones no comprobados |
-| Plan/casos de prueba y defectos | §§8, 14–15: tests existentes; resultados no inventados |
-| CI/CD, despliegue, logging y manual | §16: requisitos y evidencia faltante |
-| Scrum/riesgos por sprint | §15: matriz de riesgo propuesta; ceremonias/fechas requieren evidencia |
-| README y documentación técnica | §§3, 11–17 y referencias cruzadas al frontend |
+### 17.1 Implementación y arquitectura
 
-La rúbrica también evalúa calidad, presentación, redacción, responsabilidad y cumplimiento general. Este documento no asigna calificación ni presenta escenarios planificados como pruebas aprobadas. El cierre académico debe reemplazar los estados pendientes solo con evidencia real del equipo.
+| Criterio | Evidencia |
+|---|---|
+| Implementación del backend | Controladores, servicios, modelos y rutas API. |
+| Persistencia de datos | Migraciones, modelos y pruebas de integración con MySQL. |
+| Arquitectura y patrones | Estructura MVC, Eloquent, servicios, middleware y Laravel Sanctum. |
+| Seguridad | Autenticación, autorización, validación de entradas, sesiones y protección de recursos. |
+| Integración frontend-backend | Diagnóstico del contrato API y limitaciones documentadas. |
+| Metodología y riesgos | Documentación del proyecto, seguimiento de actividades y matriz de riesgos. |
+
+### 17.2 Pruebas y aseguramiento de calidad
+
+| Apartado de la rúbrica | Evidencia principal |
+|---|---|
+| Plan de Pruebas | Documento de pruebas y apartado 14 del README. |
+| Pruebas Unitarias | tests/Unit y evidencias de ejecución. |
+| Pruebas de Integración | tests/Feature y hoja de pruebas de integración. |
+| Pruebas Funcionales / E2E | tests/Feature, EndToEndTest.php y documento de pruebas. |
+| Pruebas de Seguridad | Pruebas de autenticación, roles, sesiones, MFA, recuperación y webhooks. |
+| Documentación de Casos de Prueba | Documento de pruebas y docs/TESTING.md. |
+| Registro y Gestión de Defectos | Registro de defectos y registro de correcciones. |
+| CI/CD o Automatización de Pruebas | GitHub Actions, backend-ci.yml y reportes JUnit. |
+| Despliegue en Producción / Entorno Final | Verificaciones locales de implementación, conectividad, disponibilidad y recuperación. Despliegue productivo pendiente. |
+| Monitoreo y Logging | Registros del backend y evidencias de monitoreo local. |
+| Documentación de Usuario / Manual | Manual de usuario de SiennaWork. |
+
+### 17.3 Recursos de verificación
+
+- [Documento de pruebas del sistema](./docs/testing/Pruebas%20Sienna.xlsx)
+- [Guía de ejecución de pruebas](./docs/TESTING.md)
+- [Manual técnico del backend](./docs/backend-guide.md)
+- **Manual de usuario:** disponible en el repositorio del frontend de SiennaWork. [SiennaWork-FRONTEND](https://github.com/SIENNA-WEB/SIENNA_FRONT)
+- [Pruebas automatizadas](./tests)
+- [Integración continua](https://github.com/SIENNA-WEB/SIENNA_BACK/actions)
+- [Pull Request de validación del backend](https://github.com/SIENNA-WEB/SIENNA_BACK/pull/51)
+
+### 17.4 Conclusión de Unidad 3
+
+Durante la Unidad 3 se amplió la implementación del backend de SiennaWork y se realizaron pruebas automatizadas y manuales para verificar su funcionamiento, seguridad, persistencia y reglas de negocio.
+
+Se incorporaron pruebas de pedidos, reservas, pagos simulados, webhooks, administración, sesiones y flujos completos a nivel de API, además de verificaciones de implementación, conectividad, disponibilidad y monitoreo local.
+
+La integración continua permite verificar automáticamente los cambios realizados en el backend y generar reportes de ejecución.
+
+La integración completa con Angular, la validación integral de los servicios externos y el despliegue productivo del backend permanecen como limitaciones documentadas del proyecto.
 
 **Conclusión de Unidad 3.** El backend ya cuenta con rutas parciales, middleware, migraciones y pruebas definidas en código, un avance sobre la descripción histórica de inicialización. Aun así, el flujo de pedidos pickup, pagos, MFA/recuperación, administración y la integración E2E necesitan implementación o evidencia. Esta lectura complementa el README de Unidad 2 sin borrar sus antecedentes ni confundir código disponible con servicio validado en producción.
